@@ -3,3 +3,4 @@ export {
   GameHeader,
   GameHeaderAction,
 } from './ui/GameHeader';
+export { GameHeaderScore } from './ui/GameHeaderScore';

@@ -20,6 +20,7 @@ import {
   type GameSynchronizationState,
   GameHeader,
   GameHeaderAction,
+  GameHeaderScore,
 } from '#/widgets/game-navigation';
 import { useGameRuntime } from '#/widgets/game-runtime';
 import { type HandCoinClickInput, ActiveGameTable } from '#/widgets/game-table';
@@ -194,12 +195,14 @@ export function ActiveGamePage() {
   const moveCells = getMoveCells();
 
   const headerContextAction = renderHeaderContextAction();
+  const headerGameInfo = renderHeaderGameInfo();
   const headerStage = getHeaderStage();
 
   return (
     <>
       <GameHeader
         contextAction={headerContextAction}
+        gameInfo={headerGameInfo}
         onBack={openLobby}
         stage={headerStage}
         synchronizationLabel={getSynchronizationLabel()}
@@ -403,6 +406,21 @@ export function ActiveGamePage() {
       )}
     </>
   );
+
+  function renderHeaderGameInfo() {
+    if (activeGameView.battlefield === null) {
+      return undefined;
+    }
+
+    return (
+      <GameHeaderScore
+        key={gameId}
+        playerProfiles={playerProfiles}
+        userId={userId}
+        view={activeGameView}
+      />
+    );
+  }
 
   function getDeployCells() {
     if (targetSelection?.type === 'deploy') {

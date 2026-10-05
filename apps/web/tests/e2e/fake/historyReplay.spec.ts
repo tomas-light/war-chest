@@ -87,6 +87,16 @@ test('touch previews a completed turn before navigation and retains history when
     return game.gameId;
   });
   await page.goto(`/games/play/${gameId}`);
+  const gameHeader = page.locator('header').first();
+  await expect(
+    gameHeader.locator('[data-team="white"] [role="status"]')
+  ).toHaveText('2');
+  await expect(
+    gameHeader.locator('[data-team="black"] [role="status"]')
+  ).toHaveText('2');
+  await expect(
+    gameHeader.getByRole('button', { name: /Показать другого игрока/ })
+  ).toHaveCount(0);
   const queue = page.getByRole('complementary', { name: 'Очередь ходов' });
   const turn = queue.locator('[data-sequence]').first().getByRole('button');
   await turn.tap();
@@ -101,6 +111,8 @@ test('touch previews a completed turn before navigation and retains history when
     '16px'
   );
   await page.setViewportSize({ height: 900, width: 1440 });
+  await expect(gameHeader.getByText('Archer', { exact: true })).toBeVisible();
+  await expect(gameHeader.getByText('Cavalry', { exact: true })).toBeVisible();
   await expect(detail.getByText('Пас', { exact: true })).toHaveCSS(
     'font-family',
     /"Segoe UI"/

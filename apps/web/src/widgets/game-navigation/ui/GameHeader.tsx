@@ -37,6 +37,7 @@ export type GameSynchronizationState =
 
 interface Props {
   contextAction?: ReactNode;
+  gameInfo?: ReactNode;
   onBack(this: void): void;
   stage: string;
   synchronizationLabel?: string;
@@ -46,6 +47,7 @@ interface Props {
 export function GameHeader(props: Props) {
   const {
     contextAction,
+    gameInfo,
     onBack,
     stage,
     synchronizationLabel,
@@ -85,7 +87,11 @@ export function GameHeader(props: Props) {
 
   return (
     <>
-      <header className={classes.header}>
+      <header
+        className={clsx(classes.header, {
+          [classes.withGameInfo]: gameInfo !== undefined,
+        })}
+      >
         <div className={classes.leftActions}>
           <button
             aria-label={t('back')}
@@ -109,7 +115,14 @@ export function GameHeader(props: Props) {
           )}
         </div>
 
-        <h1 className={classes.stage}>{stage}</h1>
+        <h1
+          className={clsx(classes.stage, {
+            [classes.accessibleStage]: gameInfo !== undefined,
+          })}
+        >
+          {stage}
+        </h1>
+        {gameInfo}
 
         <div className={classes.rightActions}>
           {contextAction}

@@ -6,6 +6,7 @@ const WEB_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
+  publicDir: fileURLToPath(new URL('../../public', import.meta.url)),
   resolve: {
     alias: { '#': fileURLToPath(new URL('../../src', import.meta.url)) },
   },

@@ -1,4 +1,13 @@
 {
+  "GameHeaderScore": {
+    "black": "Чёрная команда",
+    "controlledPoints": "{{team}}: точек под контролем — {{count}}",
+    "initiative": "Инициатива",
+    "playerFallback": "Игрок {{seat}}",
+    "score": "Контролируемые точки",
+    "switchPlayer": "Показать другого игрока: {{team}}",
+    "white": "Белая команда"
+  },
   "GameHeader": {
     "back": "Назад в лобби",
     "closeMenu": "Закрыть меню",

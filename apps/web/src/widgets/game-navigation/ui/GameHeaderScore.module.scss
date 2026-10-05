@@ -1,0 +1,125 @@
+.score {
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  color: var(--wc-color-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 25px;
+}
+
+.team {
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.rightTeam {
+  flex-direction: row-reverse;
+}
+
+.identity {
+  min-width: 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.rightIdentity {
+  flex-direction: row-reverse;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avatarAndInitiative {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+}
+
+.avatar.avatar {
+  width: 52px;
+  height: 52px;
+}
+
+.initiative.initiative {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 28px;
+  height: 28px;
+}
+
+.switchButton,
+.count,
+.separator {
+  flex-shrink: 0;
+}
+
+.ore.ore {
+  width: 62px;
+}
+
+.count {
+  min-width: 1ch;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@media (width <= 1000px) {
+  .team {
+    gap: 4px;
+  }
+
+  .identity {
+    gap: 8px;
+  }
+
+  .name {
+    font-size: 14px;
+  }
+
+  .avatarAndInitiative {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+
+  .avatar.avatar {
+    width: 42px;
+    height: 42px;
+  }
+
+  .initiative.initiative {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (width <= 760px) {
+  .identity,
+  .switchButton {
+    display: none;
+  }
+
+  .score,
+  .team {
+    gap: 4px;
+  }
+}
+
+@media (width <= 360px) {
+  .ore.ore {
+    width: 32px;
+  }
+}
