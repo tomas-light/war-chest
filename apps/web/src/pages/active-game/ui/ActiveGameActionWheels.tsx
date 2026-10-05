@@ -65,7 +65,6 @@ export function ActiveGameActionWheels(props: Props) {
           actions={getCoinWheelActions(
             currentSelectedCoin.coin,
             liveState.status === 'active' &&
-              liveState.settings.format === 'duel' &&
               liveState.currentPlayerId === userId,
             getTurnActionOptions(liveState, userId, currentSelectedCoin.index)
           )}

@@ -10,6 +10,7 @@ import { LightCavalryStrategy } from './unitActionStrategies/LightCavalryStrateg
 import { MarshalStrategy } from './unitActionStrategies/MarshalStrategy.js';
 import { PikemanStrategy } from './unitActionStrategies/PikemanStrategy.js';
 import { RoyalGuardStrategy } from './unitActionStrategies/RoyalGuardStrategy.js';
+import { ScoutStrategy } from './unitActionStrategies/ScoutStrategy.js';
 import type { StandardUnitStrategy } from './unitActionStrategies/StandardUnitStrategy.js';
 import { SwordsmanStrategy } from './unitActionStrategies/SwordsmanStrategy.js';
 import { WarriorPriestStrategy } from './unitActionStrategies/WarriorPriestStrategy.js';
@@ -30,6 +31,7 @@ const UNIT_ACTION_STRATEGIES: Readonly<
   marshal: new MarshalStrategy(),
   pikeman: new PikemanStrategy(),
   royalGuard: new RoyalGuardStrategy(),
+  scout: new ScoutStrategy(),
   swordsman: new SwordsmanStrategy(),
   warriorPriest: new WarriorPriestStrategy(),
 };

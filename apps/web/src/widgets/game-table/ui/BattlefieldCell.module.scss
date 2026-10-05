@@ -60,17 +60,13 @@
   left: 50%;
   width: 100%;
   height: auto;
-  display: grid;
   padding: 0;
   border: 2px solid var(--wc-color-cyan);
   border-radius: 50%;
   aspect-ratio: 1;
-  background: rgb(21 217 237 / 15%);
+  background: transparent;
   box-shadow: 0 0 16px rgb(21 217 237 / 40%);
-  color: var(--wc-color-cyan-soft);
   cursor: pointer;
-  font-size: clamp(14px, 2vw, 24px);
-  place-items: center;
   transform: translate(-50%, -50%);
 }
 
@@ -103,4 +99,3 @@
   outline: 2px solid var(--wc-color-cyan-soft);
   outline-offset: 3px;
 }
-

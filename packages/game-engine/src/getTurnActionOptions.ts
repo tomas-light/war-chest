@@ -6,6 +6,7 @@ import {
 } from './Battlefield.js';
 import type { GameCoin } from './GameCoin.js';
 import { getUnitActionStrategy } from './getUnitActionStrategy.js';
+import { isAdjacentCell } from './isAdjacentCell.js';
 import type { GameState, GameView } from './state.js';
 import type { UnitId } from './UnitId.js';
 
@@ -42,7 +43,6 @@ export function getTurnActionOptions(
 
   if (
     game.status !== 'active' ||
-    game.settings.format !== 'duel' ||
     game.currentPlayerId !== playerId ||
     game.battlefield === null ||
     !Number.isInteger(coinIndex) ||
@@ -102,26 +102,12 @@ export function getTurnActionOptions(
     return emptyOptions;
   }
 
-  const canDeploy = strategy.canDeploy(battlefield.units, playerId);
-  const deployCells = battlefield.controlPoints
-    .filter(
-      (point) =>
-        canDeploy &&
-        point.ownerTeam === player.team &&
-        !battlefield.units.some((unit) => unit.cellId === point.cellId)
-    )
-    .map((point) => point.cellId);
+  const deployCells = strategy.getDeployCells({
+    battlefield,
+    layout,
+    playerId,
+    players: game.players,
+  });
 
   return { deployedUnitIds, deployCells, moves, recruitUnits };
-}
-
-function isAdjacentCell(source: CellId, target: CellId): boolean {
-  const columnDelta = target.charCodeAt(0) - source.charCodeAt(0);
-  const rowDelta = Number(target.slice(1)) - Number(source.slice(1));
-
-  return (
-    (columnDelta === 0 && Math.abs(rowDelta) === 1) ||
-    (rowDelta === 0 && Math.abs(columnDelta) === 1) ||
-    (columnDelta === rowDelta && Math.abs(columnDelta) === 1)
-  );
 }

@@ -89,9 +89,7 @@ export function BattlefieldCell(props: Props) {
           className={classes.deployTarget}
           onClick={() => onDeployCellClick(cell.cellId)}
           type="button"
-        >
-          +
-        </button>
+        />
       )}
       {moveCells?.includes(cell.cellId) && onMoveCellClick && (
         <button

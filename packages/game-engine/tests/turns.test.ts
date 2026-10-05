@@ -29,6 +29,7 @@ const STANDARD_UNIT_IDS = [
   'marshal',
   'pikeman',
   'royalGuard',
+  'scout',
   'swordsman',
   'warriorPriest',
 ] as const;
@@ -187,7 +188,7 @@ describe('turn passing and round replenishment', () => {
     ).toEqual([]);
   });
 
-  test('keeps team passing unavailable until the turn order is agreed', () => {
+  test('accepts passing in an active team game', () => {
     const teamState = createActiveTeam();
 
     expect(
@@ -195,7 +196,7 @@ describe('turn passing and round replenishment', () => {
         coinIndex: 0,
         type: 'PassTurn',
       })
-    ).toEqual([]);
+    ).toEqual([expect.objectContaining({ type: 'TurnPassed' })]);
   });
 });
 
@@ -1014,6 +1015,409 @@ describe('footman deployment and tactic', () => {
 
     expect(viewEvent.payload.coin).toEqual({ kind: 'unit', unitId: 'footman' });
     expect(viewEvent.payload.action).toEqual(command.action);
+  });
+});
+
+describe.each(['duel', 'team'] as const)('Scout deployment in %s', (format) => {
+  let state: GameState;
+
+  beforeEach(() => {
+    if (format === 'duel') {
+      state = createActiveDuel();
+    } else {
+      state = createActiveTeam();
+    }
+
+    state.currentPlayerId = 'player-one';
+    const battlefield = state.battlefield;
+    const resources = battlefield?.playerResources.find(
+      (item) => item.playerId === 'player-one'
+    );
+
+    if (battlefield === null || resources === undefined) {
+      throw new Error('The active game must have battlefield resources.');
+    }
+
+    resources.hand = [
+      { kind: 'unit', unitId: 'scout' },
+      { kind: 'unit', unitId: 'scout' },
+      { kind: 'royal' },
+    ];
+    resources.supply = [{ count: 2, total: 5, unitId: 'scout' }];
+    battlefield.units = [
+      {
+        bolstered: 0,
+        cellId: 'C3',
+        id: 'own',
+        ownerId: 'player-one',
+        unitId: 'pikeman',
+      },
+      {
+        bolstered: 0,
+        cellId: 'F5',
+        id: 'enemy',
+        ownerId: 'player-two',
+        unitId: 'knight',
+      },
+    ];
+  });
+
+  test('offers all six empty neighbors of an owned unit', () => {
+    expect(getTurnActionOptions(state, 'player-one', 0).deployCells).toEqual(
+      expect.arrayContaining(['B2', 'B3', 'C2', 'C4', 'D3', 'D4'])
+    );
+  });
+
+  test('keeps ordinary deployment on controlled points without nearby units', () => {
+    if (state.battlefield === null) {
+      throw new Error('The battlefield must exist.');
+    }
+
+    state.battlefield.units = [];
+    expect(getTurnActionOptions(state, 'player-one', 0).deployCells).toEqual([
+      'A3',
+      'B1',
+    ]);
+  });
+
+  test.each([
+    { cellId: 'C3', reason: 'an occupied friendly cell' },
+    { cellId: 'F5', reason: 'an occupied enemy cell' },
+    { cellId: 'F6', reason: 'a cell adjacent only to an enemy' },
+    { cellId: 'D1', reason: 'a distant uncontrolled cell' },
+  ] as const)('rejects deployment on $reason', ({ cellId }) => {
+    expect(
+      decide(state, 'player-one', {
+        action: { cellId, type: 'deploy' },
+        coinIndex: 0,
+        type: 'PerformTurnAction',
+      })
+    ).toEqual([]);
+  });
+
+  test('previews special deployment without changing confirmed state', () => {
+    const view = createViewFor(state, {
+      playerId: 'player-one',
+      role: 'player',
+    });
+    const projected = previewTurnAction({
+      action: { cellId: 'C2', type: 'deploy' },
+      coinIndex: 0,
+      playerId: 'player-one',
+      view,
+    });
+
+    expect(projected?.units).toContainEqual(
+      expect.objectContaining({
+        cellId: 'C2',
+        ownerId: 'player-one',
+        unitId: 'scout',
+      })
+    );
+    expect(view.battlefield?.units).not.toContainEqual(
+      expect.objectContaining({ unitId: 'scout' })
+    );
+    expect(
+      projected?.playerResources.find((item) => item.playerId === 'player-one')
+        ?.handCount
+    ).toBe(2);
+  });
+
+  test('confirms special deployment without capturing a neutral point', () => {
+    const [event] = decide(state, 'player-one', {
+      action: { cellId: 'C4', type: 'deploy' },
+      coinIndex: 0,
+      type: 'PerformTurnAction',
+    });
+
+    if (event === undefined) {
+      throw new Error('Scout deployment must produce an event.');
+    }
+
+    const nextState = applyEvent(state, parseGameEventData(event));
+    expect(nextState.battlefield?.units).toContainEqual(
+      expect.objectContaining({
+        cellId: 'C4',
+        ownerId: 'player-one',
+        unitId: 'scout',
+      })
+    );
+    expect(
+      nextState.battlefield?.controlPoints.find(
+        (point) => point.cellId === 'C4'
+      )?.ownerTeam
+    ).toBeNull();
+  });
+
+  test('does not offer a second Scout when one is already deployed', () => {
+    state.battlefield?.units.push({
+      bolstered: 0,
+      cellId: 'C2',
+      id: 'scout',
+      ownerId: 'player-one',
+      unitId: 'scout',
+    });
+    expect(getTurnActionOptions(state, 'player-one', 0).deployCells).toEqual(
+      []
+    );
+    expect(
+      decide(state, 'player-one', {
+        action: { cellId: 'D4', type: 'deploy' },
+        coinIndex: 0,
+        type: 'PerformTurnAction',
+      })
+    ).toEqual([]);
+  });
+
+  test('keeps special deployment within the selected board layout', () => {
+    if (state.battlefield === null) {
+      throw new Error('The battlefield must exist.');
+    }
+
+    state.battlefield.units = [
+      {
+        bolstered: 0,
+        cellId: 'A4',
+        id: 'edge',
+        ownerId: 'player-one',
+        unitId: 'pikeman',
+      },
+    ];
+    const cells = getTurnActionOptions(state, 'player-one', 0).deployCells;
+
+    if (format === 'duel') {
+      expect(cells).not.toContain('A5');
+    } else {
+      expect(cells).toContain('A5');
+    }
+  });
+});
+
+describe('Scout actions with a teammate', () => {
+  let state: GameState;
+
+  beforeEach(() => {
+    state = createActiveTeam();
+    state.currentPlayerId = 'player-one';
+    const battlefield = state.battlefield;
+    const resources = battlefield?.playerResources.find(
+      (item) => item.playerId === 'player-one'
+    );
+
+    if (battlefield === null || resources === undefined) {
+      throw new Error('The team game must have battlefield resources.');
+    }
+
+    resources.hand = [{ kind: 'unit', unitId: 'scout' }, { kind: 'royal' }];
+    resources.supply = [{ count: 2, total: 5, unitId: 'scout' }];
+    battlefield.units = [
+      {
+        bolstered: 0,
+        cellId: 'C5',
+        id: 'ally',
+        ownerId: 'player-three',
+        unitId: 'archer',
+      },
+    ];
+  });
+
+  test('offers deployment beside a teammate even without controlled points', () => {
+    if (state.battlefield === null) {
+      throw new Error('The battlefield must exist.');
+    }
+
+    state.battlefield.controlPoints = state.battlefield.controlPoints.map(
+      (point) => ({ ...point, ownerTeam: null })
+    );
+    const cells = getTurnActionOptions(state, 'player-one', 0).deployCells;
+    expect(cells).toEqual(['B4', 'B5', 'C4', 'C6', 'D5', 'D6']);
+  });
+
+  test('confirms deployment next to the teammate and preserves the ally', () => {
+    const [event] = decide(state, 'player-one', {
+      action: { cellId: 'C6', type: 'deploy' },
+      coinIndex: 0,
+      type: 'PerformTurnAction',
+    });
+
+    if (event === undefined) {
+      throw new Error('Team Scout deployment must produce an event.');
+    }
+
+    const nextState = applyEvent(state, event);
+    expect(nextState.battlefield?.units).toEqual([
+      ...(state.battlefield?.units ?? []),
+      {
+        bolstered: 0,
+        cellId: 'C6',
+        id: 'player-one:1',
+        ownerId: 'player-one',
+        unitId: 'scout',
+      },
+    ]);
+  });
+
+  test('recruits the Scout from the current players supply', () => {
+    const [event] = decide(state, 'player-one', {
+      action: { type: 'recruit', unitId: 'scout' },
+      coinIndex: 1,
+      type: 'PerformTurnAction',
+    });
+
+    if (event === undefined) {
+      throw new Error('Team recruitment must produce an event.');
+    }
+
+    const resources = applyEvent(
+      state,
+      event
+    ).battlefield?.playerResources.find(
+      (item) => item.playerId === 'player-one'
+    );
+    expect(resources?.supply).toEqual([
+      { count: 1, total: 5, unitId: 'scout' },
+    ]);
+    expect(resources?.discard).toEqual([
+      { coin: { kind: 'royal' }, faceUp: false },
+      { coin: { kind: 'unit', unitId: 'scout' }, faceUp: true },
+    ]);
+  });
+
+  test('cannot recruit from a teammates supply', () => {
+    const resources = state.battlefield?.playerResources.find(
+      (item) => item.playerId === 'player-one'
+    );
+
+    if (resources === undefined) {
+      throw new Error('The current player must have resources.');
+    }
+
+    resources.supply = [];
+    expect(
+      decide(state, 'player-one', {
+        action: { type: 'recruit', unitId: 'scout' },
+        coinIndex: 1,
+        type: 'PerformTurnAction',
+      })
+    ).toEqual([]);
+  });
+
+  test('moves only the current players Scout one empty space', () => {
+    state.battlefield?.units.push({
+      bolstered: 2,
+      cellId: 'C3',
+      id: 'scout',
+      ownerId: 'player-one',
+      unitId: 'scout',
+    });
+    const [event] = decide(state, 'player-one', {
+      action: { battlefieldUnitId: 'scout', cellId: 'D4', type: 'move' },
+      coinIndex: 0,
+      type: 'PerformTurnAction',
+    });
+
+    if (event === undefined) {
+      throw new Error('Team Scout movement must produce an event.');
+    }
+
+    const battlefield = applyEvent(state, event).battlefield;
+    expect(battlefield?.units).toContainEqual({
+      bolstered: 2,
+      cellId: 'D4',
+      id: 'scout',
+      ownerId: 'player-one',
+      unitId: 'scout',
+    });
+    expect(
+      battlefield?.playerResources.find(
+        (item) => item.playerId === 'player-one'
+      )?.discard
+    ).toEqual([{ coin: { kind: 'unit', unitId: 'scout' }, faceUp: true }]);
+  });
+
+  test('cannot move the teammates Scout with the current players coin', () => {
+    if (state.battlefield === null) {
+      throw new Error('The battlefield must exist.');
+    }
+
+    state.battlefield.units = [
+      {
+        bolstered: 0,
+        cellId: 'C5',
+        id: 'ally-scout',
+        ownerId: 'player-three',
+        unitId: 'scout',
+      },
+    ];
+    expect(getTurnActionOptions(state, 'player-one', 0).moves).toEqual([]);
+    expect(
+      decide(state, 'player-one', {
+        action: { battlefieldUnitId: 'ally-scout', cellId: 'C6', type: 'move' },
+        coinIndex: 0,
+        type: 'PerformTurnAction',
+      })
+    ).toEqual([]);
+  });
+
+  test('alternates teams independently of the order players joined', () => {
+    state.players = [...state.players].reverse();
+    const expectedPlayers = [
+      'player-four',
+      'player-three',
+      'player-two',
+      'player-one',
+    ];
+
+    for (const expectedPlayerId of expectedPlayers) {
+      const [event] = decide(state, state.currentPlayerId ?? '', {
+        coinIndex: 0,
+        type: 'PassTurn',
+      });
+
+      if (event === undefined) {
+        throw new Error('Team passing must produce an event.');
+      }
+
+      state = applyEvent(state, event);
+      expect(state.currentPlayerId).toBe(expectedPlayerId);
+    }
+  });
+});
+
+describe('team round transitions', () => {
+  test('skips a teammate whose hand is empty', () => {
+    const state = createActiveTeam();
+    state.currentPlayerId = 'player-four';
+    const resources = state.battlefield?.playerResources.find(
+      (item) => item.playerId === 'player-three'
+    );
+
+    if (resources === undefined) {
+      throw new Error('The teammate must have battlefield resources.');
+    }
+
+    resources.hand = [];
+    const [event] = decide(state, 'player-four', {
+      coinIndex: 0,
+      type: 'PassTurn',
+    });
+
+    if (event === undefined) {
+      throw new Error('The pass must produce an event.');
+    }
+
+    expect(applyEvent(state, event).currentPlayerId).toBe('player-two');
+  });
+
+  test('draws a new team round after all twelve starting coins are spent', () => {
+    const state = createActiveTeam();
+    const nextState = passCurrentCoin(state, 12);
+
+    expect(nextState.battlefield?.round).toBe(2);
+    expect(nextState.currentPlayerId).toBe(state.initiativePlayerId);
+    expect(
+      nextState.battlefield?.playerResources.map((item) => item.hand.length)
+    ).toEqual([3, 3, 3, 3]);
   });
 });
 

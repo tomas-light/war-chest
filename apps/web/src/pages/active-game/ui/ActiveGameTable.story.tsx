@@ -562,9 +562,7 @@ function TableStory(props: TableStoryProps) {
               wheelActions ??
               getCoinWheelActions(
                 selectedCoin.coin,
-                view.status === 'active' &&
-                  view.settings.format === 'duel' &&
-                  view.currentPlayerId === userId,
+                view.status === 'active' && view.currentPlayerId === userId,
                 getTurnActionOptions(view, userId, selectedCoin.index)
               )
             }
