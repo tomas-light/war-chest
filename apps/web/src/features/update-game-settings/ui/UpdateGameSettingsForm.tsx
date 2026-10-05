@@ -3,10 +3,10 @@ import type {
   GameExpansion,
   GameView,
 } from '@war-chest/game-engine';
-import type { ReactNode } from 'react';
 import { GameSetupOption } from '#/entities/game';
 import { useTranslation } from '#/shared/i18n/useTranslation';
 import { useUpdateGameSettingsMutation } from '../api/useUpdateGameSettingsMutation';
+import { SettingsGroup } from './SettingsGroup';
 import classes from './UpdateGameSettingsForm.module.scss';
 
 interface Props {
@@ -17,6 +17,7 @@ interface Props {
 }
 
 const EXPANSIONS: readonly GameExpansion[] = ['nobility', 'siege', 'nightfall'];
+
 const CARD_SELECTION_MODES: readonly CardSelectionMode[] = [
   'random',
   'draft',
@@ -121,26 +122,6 @@ export function UpdateGameSettingsForm(props: Props) {
       });
     }
   }
-}
-
-interface SettingsGroupProps {
-  children: ReactNode;
-  description: string;
-  title: string;
-}
-
-function SettingsGroup(props: SettingsGroupProps) {
-  const { children, description, title } = props;
-
-  return (
-    <div className={classes.group}>
-      <div className={classes.heading}>
-        <h2>{title}</h2>
-        <p>{description}</p>
-      </div>
-      <div className={classes.options}>{children}</div>
-    </div>
-  );
 }
 
 function getExpansionFlag(expansion: GameExpansion) {

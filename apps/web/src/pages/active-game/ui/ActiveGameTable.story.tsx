@@ -22,28 +22,37 @@ import { MemoryRouter } from 'react-router';
 import { type GameWheelAction, GameActions } from '#/features/game-actions';
 import { type HandCoinClickInput, ActiveGameTable } from '#/widgets/game-table';
 import { TurnQueue } from '#/widgets/turn-queue';
-import { getCoinWheelActions } from './getCoinWheelActions';
+import { getCoinWheelActions } from '../model/getCoinWheelActions';
 import classes from './ActiveGameTable.story.module.scss';
 
 const DUEL_UNITS: readonly UnitId[][] = [
   ['archer', 'cavalry', 'pikeman', 'scout'],
   ['berserker', 'crossbowman', 'knight', 'lancer'],
 ];
+
 const TEAM_UNITS: readonly UnitId[][] = [
   ['archer', 'cavalry', 'pikeman'],
   ['berserker', 'crossbowman', 'knight'],
   ['ensign', 'footman', 'marshal'],
   ['lancer', 'scout', 'swordsman'],
 ];
+
 const PLAYER_IDS = ['player-one', 'player-two', 'player-three', 'player-four'];
+
 const QUERY_CLIENT = new QueryClient();
+
 const HISTORY_QUERY_CLIENT = new QueryClient({
   defaultOptions: { queries: { staleTime: Infinity } },
 });
+
 const LAST_COIN_QUERY_CLIENT = new QueryClient({
   defaultOptions: { queries: { staleTime: Infinity } },
 });
+
 const GAME_ID = '00000000-0000-4000-8000-000000000001';
+
+const TURN_HISTORY_PAGE_SIZE = 20;
+
 const HISTORY_ITEMS: readonly GameTurnHistoryItem[] = Array.from(
   { length: 100 },
   (_, index) => ({
@@ -52,12 +61,14 @@ const HISTORY_ITEMS: readonly GameTurnHistoryItem[] = Array.from(
     sequence: index + 1,
   })
 );
+
 const FOUR_SECTOR_ACTIONS: readonly GameWheelAction[] = [
   { enabled: false, id: 'deploy' },
   { enabled: false, id: 'reinforce' },
   { enabled: true, id: 'pass' },
   { enabled: false, id: 'initiative' },
 ];
+
 const FIVE_SECTOR_ACTIONS: readonly GameWheelAction[] = [
   { enabled: false, id: 'deploy' },
   { enabled: false, id: 'reinforce' },
@@ -66,14 +77,21 @@ const FIVE_SECTOR_ACTIONS: readonly GameWheelAction[] = [
   { enabled: false, id: 'initiative' },
 ];
 
-HISTORY_QUERY_CLIENT.setQueryData(['game-turn-history', GAME_ID, 2], {
-  pageParams: [undefined],
-  pages: [{ items: HISTORY_ITEMS, nextCursor: null }],
-});
-LAST_COIN_QUERY_CLIENT.setQueryData(['game-turn-history', GAME_ID, 2], {
-  pageParams: [undefined],
-  pages: [{ items: [], nextCursor: null }],
-});
+HISTORY_QUERY_CLIENT.setQueryData(
+  ['game-turn-history', GAME_ID, TURN_HISTORY_PAGE_SIZE],
+  {
+    pageParams: [undefined],
+    pages: [{ items: HISTORY_ITEMS, nextCursor: null }],
+  }
+);
+
+LAST_COIN_QUERY_CLIENT.setQueryData(
+  ['game-turn-history', GAME_ID, TURN_HISTORY_PAGE_SIZE],
+  {
+    pageParams: [undefined],
+    pages: [{ items: [], nextCursor: null }],
+  }
+);
 
 export function DuelWhitePlayer() {
   return <TableStory format="duel" userId="player-one" />;
@@ -334,15 +352,18 @@ function TurnAdvanceStory(props: TurnAdvanceStoryProps) {
       ? allHistoryItems.slice(-2)
       : allHistoryItems;
 
-    queryClient.setQueryData(['game-turn-history', GAME_ID, 2], {
-      pageParams: [undefined],
-      pages: [
-        {
-          items: visibleHistoryItems,
-          nextCursor: null,
-        },
-      ],
-    });
+    queryClient.setQueryData(
+      ['game-turn-history', GAME_ID, TURN_HISTORY_PAGE_SIZE],
+      {
+        pageParams: [undefined],
+        pages: [
+          {
+            items: visibleHistoryItems,
+            nextCursor: null,
+          },
+        ],
+      }
+    );
   }
 }
 
@@ -660,10 +681,13 @@ function createAdvancingQueryClient(
     defaultOptions: { queries: { staleTime: Infinity } },
   });
 
-  queryClient.setQueryData(['game-turn-history', GAME_ID, 2], {
-    pageParams: [undefined],
-    pages: [{ items: historyItems, nextCursor: null }],
-  });
+  queryClient.setQueryData(
+    ['game-turn-history', GAME_ID, TURN_HISTORY_PAGE_SIZE],
+    {
+      pageParams: [undefined],
+      pages: [{ items: historyItems, nextCursor: null }],
+    }
+  );
 
   return queryClient;
 }

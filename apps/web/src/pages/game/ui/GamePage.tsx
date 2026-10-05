@@ -1,17 +1,11 @@
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { LeaveGameButton } from '#/features/leave-game';
-import { StartGameButton } from '#/features/start-game';
 import { SwapPlayerPositionsButton } from '#/features/swap-player-positions';
 import { UpdateGameSettingsForm } from '#/features/update-game-settings';
 import { useApiErrorMessage } from '#/shared/api';
-import {
-  appRoutes,
-  getActiveGamePageUrl,
-  getGamePageUrl,
-} from '#/shared/config';
+import { appRoutes, getActiveGamePageUrl } from '#/shared/config';
 import { useTranslation } from '#/shared/i18n/useTranslation';
-import { Button } from '#/shared/ui/button';
 import { LoadingIndicator } from '#/shared/ui/loading-indicator';
 import {
   type GameSynchronizationState,
@@ -20,6 +14,8 @@ import {
 } from '#/widgets/game-navigation';
 import { TeamPositions } from '#/widgets/game-positions';
 import { useGameRuntime } from '#/widgets/game-runtime';
+import { GameError } from './GameError';
+import { PreparationActions } from './PreparationActions';
 import classes from './GamePage.module.scss';
 
 export function GamePage() {
@@ -188,7 +184,21 @@ export function GamePage() {
             view={liveState}
           />
 
-          <div className={classes.primaryActions}>{renderPrimaryActions()}</div>
+          <div className={classes.primaryActions}>
+            <PreparationActions
+              currentPlayerGameId={currentPlayerGameId}
+              gameId={gameId}
+              hasAnotherPlayerGame={hasAnotherPlayerGame}
+              isCreator={isCreator}
+              isPlayer={isPlayer}
+              isReadyToStart={isReadyToStart}
+              isRoleSelectionOpen={isRoleSelectionOpen}
+              onSpectatorMode={openSpectatorMode}
+              onStarted={hydrateGame}
+              requiredPlayerCount={requiredPlayerCount}
+              view={preparationView}
+            />
+          </div>
         </section>
       </main>
     </>
@@ -208,53 +218,6 @@ export function GamePage() {
 
   function openSpectatorMode(): void {
     setSearchParams({ mode: 'watch' });
-  }
-
-  function renderPrimaryActions(): ReactNode {
-    if (isCreator && isReadyToStart) {
-      return (
-        <StartGameButton
-          gameId={gameId}
-          onStarted={hydrateGame}
-          view={preparationView}
-        />
-      );
-    }
-
-    if (isRoleSelectionOpen) {
-      return (
-        <>
-          <Button disabled>{t('selectFreeSeat')}</Button>
-          <Button onClick={openSpectatorMode} variant="secondary">
-            {t('watch')}
-          </Button>
-        </>
-      );
-    }
-
-    if (isCreator || isPlayer) {
-      const label = isReadyToStart
-        ? t('waitingForStart')
-        : t('waitingPlayers', {
-            count: preparationView.players.length,
-            total: requiredPlayerCount,
-          });
-
-      return <Button disabled>{label}</Button>;
-    }
-
-    if (hasAnotherPlayerGame) {
-      return (
-        <Button
-          onClick={() => void navigate(getGamePageUrl(currentPlayerGameId))}
-          variant="secondary"
-        >
-          {t('returnToOwnGame')}
-        </Button>
-      );
-    }
-
-    return null;
   }
 
   function getHeaderSynchronizationLabel(): string {
@@ -280,36 +243,6 @@ export function GamePage() {
 
     return 'pending';
   }
-}
-
-interface GameErrorProps {
-  message: string;
-  onBack(this: void): void;
-}
-
-function GameError(props: GameErrorProps) {
-  const { message, onBack } = props;
-  const { t } = useTranslation('pages/game', {
-    keyPrefix: 'GameError',
-  });
-
-  return (
-    <>
-      <GameHeader
-        onBack={onBack}
-        stage=""
-        synchronizationLabel={message}
-        synchronizationState="error"
-      />
-      <main className={classes.page}>
-        <section className={classes.state}>
-          <h1>{t('title')}</h1>
-          <p role="alert">{message}</p>
-          <Button onClick={onBack}>{t('backToLobby')}</Button>
-        </section>
-      </main>
-    </>
-  );
 }
 
 function getSynchronizationLabelKey(status: string) {

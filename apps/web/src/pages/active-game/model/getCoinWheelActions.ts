@@ -9,6 +9,7 @@ const UNIT_ACTION_IDS: readonly GameWheelAction['id'][] = [
   'initiative',
   'recruit',
 ];
+
 const ROYAL_ACTION_IDS: readonly GameWheelAction['id'][] = [
   'initiative',
   'recruit',

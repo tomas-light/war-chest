@@ -1,0 +1,60 @@
+@use 'sass:math';
+@use './battlefieldMeasurements' as measurements;
+
+.unit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.unitSelection:focus-visible {
+  outline: 2px solid var(--wc-color-cyan-soft);
+  outline-offset: 3px;
+}
+
+.unit {
+  z-index: 3;
+  width: measurements.battlefield-width-percentage(measurements.$duel-control-point-reference-width);
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  transition: left 200ms ease-in-out, top 200ms ease-in-out;
+}
+
+.unitSelection {
+  position: absolute;
+  width: 66%;
+  padding: 0;
+  border: 2px solid var(--wc-color-cyan);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: transparent;
+  box-shadow: 0 0 12px rgb(21 217 237 / 40%);
+  cursor: pointer;
+}
+
+.unitSelection[aria-pressed='true'] {
+  border-color: var(--wc-color-brass-bright);
+  box-shadow: 0 0 12px rgb(199 150 53 / 50%);
+}
+
+.compactUnit {
+  width: measurements.battlefield-width-percentage(measurements.$team-control-point-reference-width);
+}
+
+// The visible field token is 92px inside a 140px duel frame in Figma.
+// The team variant keeps the same ratio: 73.6px inside a 112px frame.
+.unit > .battlefieldUnitToken {
+  width: math.percentage(math.div(92, 140));
+}
+
+.heart {
+  position: absolute;
+  right: 4%;
+  bottom: 4%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit {
+    transition: none;
+  }
+}

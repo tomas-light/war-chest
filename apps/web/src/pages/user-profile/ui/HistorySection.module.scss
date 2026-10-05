@@ -1,0 +1,80 @@
+.section {
+  border: 1px solid var(--wc-color-border);
+  background: var(--wc-color-surface);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 22%);
+}
+
+.section {
+  padding: 20px;
+  border-radius: 3px 16px;
+
+  h2 {
+    margin: 0 0 14px;
+    color: var(--wc-color-brass);
+  }
+}
+
+.historySection {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+
+  h2 {
+    margin-bottom: 0;
+  }
+}
+
+.publicHistorySection {
+  min-height: 396px;
+  padding: clamp(40px, 8vw, 80px);
+}
+
+.historyLink {
+  min-height: 42px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid var(--wc-color-brass);
+  border-radius: 2px 10px;
+  background: var(--wc-color-brass);
+  color: var(--wc-color-ink);
+  font-weight: 800;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--wc-color-brass-bright);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--wc-color-cyan);
+    outline-offset: 3px;
+  }
+}
+
+.help {
+  margin: 8px 0 0;
+  color: var(--wc-color-text-muted);
+  line-height: 1.5;
+}
+
+@media (width <= 600px) {
+  .publicHistorySection {
+    padding: 32px 20px;
+  }
+
+  .publicHistorySection {
+    min-height: 318px;
+  }
+
+  .historySection {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .historyLink {
+    width: 100%;
+  }
+}

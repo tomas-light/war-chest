@@ -1,4 +1,2 @@
-export {
-  GameRuntimeProvider,
-  useGameRuntime,
-} from './model/GameRuntimeProvider';
+export { GameRuntimeProvider } from './model/GameRuntimeProvider';
+export { useGameRuntime } from './model/GameRuntimeContext';

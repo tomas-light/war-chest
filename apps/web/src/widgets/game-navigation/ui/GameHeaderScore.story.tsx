@@ -15,12 +15,14 @@ import {
   AuthClientProvider,
   AuthSessionProvider,
 } from '#/entities/auth-session';
-import { GameHeader, GameHeaderAction } from './GameHeader';
+import { GameHeader } from './GameHeader';
+import { GameHeaderAction } from './GameHeaderAction';
 import { GameHeaderScore } from './GameHeaderScore';
 
 const QUERY_CLIENT = new QueryClient({
   defaultOptions: { queries: { retry: false } },
 });
+
 const PLAYERS: readonly GamePlayer[] = [
   { id: 'white-one', team: 'white', seat: 1 },
   { id: 'white-two', team: 'white', seat: 2 },
@@ -36,6 +38,7 @@ const PLAYERS: readonly GamePlayer[] = [
   privateMoves: [],
   reconnectDeadline: null,
 }));
+
 const PROFILES: readonly LobbyGamePlayer[] = PLAYERS.map((player, index) => ({
   avatarVersion: null,
   displayName: ['Марина', 'Ирина', 'Алексей', 'Дмитрий'][index] ?? player.id,

@@ -383,7 +383,7 @@ test('updates the lobby and moves role selection inside a waiting game', async (
   ).toHaveCount(0);
   await expect(
     spectatorPage.getByRole('complementary', { name: 'Очередь ходов' })
-  ).toHaveCount(0);
+  ).toHaveCount(1);
 
   await page.setViewportSize({ height: 844, width: 390 });
   await expect(

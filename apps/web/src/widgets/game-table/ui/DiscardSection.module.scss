@@ -1,0 +1,74 @@
+.resourceSection h3 {
+  margin: 0;
+  color: var(--wc-color-cyan);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  line-height: 18px;
+  text-transform: uppercase;
+}
+
+.resourceSection {
+  width: min(454px, 100%);
+  display: grid;
+  gap: 4px;
+}
+
+.discardCoin,
+.discardCoin > span,
+.discardCoin > img {
+  width: 48px;
+  height: 48px;
+}
+
+.discardSection {
+  width: min(300px, 100%);
+  flex: 1 1 180px;
+}
+
+.discardGroups,
+.openDiscardCoins {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.discardPile {
+  position: relative;
+  width: 56px;
+  display: grid;
+  place-items: center;
+}
+
+.discardPile > strong {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  min-width: 24px;
+  padding: 2px 6px;
+  border: 1px solid var(--wc-color-brass);
+  border-radius: 12px;
+  background: rgb(8 13 16 / 96%);
+  color: var(--wc-color-text);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+
+@container (min-width: 420px) and (max-width: 700px) {
+  .resourceSection {
+    width: 210px;
+  }
+}
+
+@media (width <= 620px) {
+  .resourceSection {
+    width: 100%;
+  }
+
+  .discardCoin,
+  .discardCoin > span,
+  .discardCoin > img {
+    width: 40px;
+    height: 40px;
+  }
+}

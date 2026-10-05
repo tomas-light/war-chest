@@ -2,15 +2,7 @@ import type { LobbyGamePlayer } from '@war-chest/api-contracts';
 import type { GameView } from '@war-chest/game-engine';
 import clsx from 'clsx';
 import { createPortal } from 'react-dom';
-import { UserAvatar } from '#/entities/user';
-import draftBanIcon from '#/features/confirm-card-choice/assets/draftBanIcon.svg';
-import deployIcon from '#/features/game-actions/assets/deployIcon.png';
-import maneuverIcon from '#/features/game-actions/assets/maneuverIcon.png';
-import passIcon from '#/features/game-actions/assets/passIcon.png';
-import recruitIcon from '#/features/game-actions/assets/recruitIcon.png';
 import { useTranslation } from '#/shared/i18n/useTranslation';
-import draftPickIcon from '../assets/draftPickIcon.svg';
-import VIEWING from '../assets/historyViewing.svg';
 import QUEUE_SCROLL_BOUNDARY_DOWN from '../assets/queueScrollBoundaryDown.svg';
 import QUEUE_SCROLL_BOUNDARY_UP from '../assets/queueScrollBoundaryUp.svg';
 import QUEUE_SCROLL_CAN_SCROLL_DOWN from '../assets/queueScrollCanScrollDown.svg';
@@ -22,6 +14,7 @@ import { getSummaryStyle, useQueueSummary } from '../model/useQueueSummary';
 import { useTurnQueueHistory } from '../model/useTurnQueueHistory';
 import { CurrentTurnAnchor } from './CurrentTurnAnchor';
 import { TurnHistoryDetail } from './TurnHistoryDetail';
+import { TurnQueueStep } from './TurnQueueStep';
 import classes from './TurnQueue.module.scss';
 
 interface Props {
@@ -54,18 +47,18 @@ export function TurnQueue(props: Props) {
   // Load unit names with the rail so opening a card never suspends its focused avatar.
   useTranslation('entities/game-assets', { keyPrefix: 'units' });
 
+  const summaryController = useQueueSummary();
+
   const {
     closeHoveredSummary,
     closeSummary,
     dismissSummary,
     keepSummaryOpen,
     openSummary,
-    showHoveredSummary,
-    showSummary,
     summaryId,
     summaryPosition,
     summaryRef,
-  } = useQueueSummary();
+  } = summaryController;
 
   const {
     currentStepIndex: liveStepIndex,
@@ -215,112 +208,23 @@ export function TurnQueue(props: Props) {
               }
 
               const profile = getProfile(step.playerId);
-              const summary = getSummary(step, profile.displayName);
-              const isOpen = openSummary?.step.key === step.key;
-              const isSelected =
-                isHistorical && step.sequence === history?.sequence;
-              let stepState: QueueStep['state'] | 'selected' = step.state;
-              let ariaCurrent: 'step' | undefined = undefined;
-
-              if (isSelected) {
-                stepState = 'selected';
-                ariaCurrent = 'step';
-              }
 
               return (
-                <div
-                  aria-posinset={index + 1}
-                  aria-setsize={steps.length}
-                  className={classes.step}
-                  data-state={stepState}
-                  data-sequence={step.sequence}
+                <TurnQueueStep
+                  count={steps.length}
+                  index={index}
+                  isDragging={isDragging}
+                  isSelected={
+                    isHistorical && step.sequence === history?.sequence
+                  }
                   key={virtualItem.key}
-                  role="listitem"
-                  style={{ top: virtualItem.start }}
-                >
-                  <button
-                    aria-describedby={isOpen ? summaryId : undefined}
-                    aria-expanded={isOpen}
-                    aria-current={ariaCurrent}
-                    aria-label={summary}
-                    className={classes.avatarButton}
-                    onPointerDown={(event) => {
-                      if (event.pointerType === 'touch') {
-                        showSummary({
-                          anchorElement: event.currentTarget,
-                          isTouch: true,
-                          step,
-                          text: summary,
-                        });
-                      }
-                    }}
-                    onBlur={(event) => {
-                      if (
-                        event.relatedTarget instanceof Node &&
-                        summaryRef.current?.contains(event.relatedTarget)
-                      ) {
-                        return;
-                      }
-
-                      closeHoveredSummary();
-                    }}
-                    onClick={(event) => {
-                      const isTouch =
-                        window.matchMedia('(hover: none)').matches ||
-                        (event.nativeEvent instanceof PointerEvent &&
-                          event.nativeEvent.pointerType === 'touch');
-
-                      showSummary({
-                        anchorElement: event.currentTarget,
-                        isTouch,
-                        step,
-                        text: summary,
-                      });
-
-                      if (
-                        !isTouch &&
-                        step.sequence !== undefined &&
-                        history !== undefined
-                      ) {
-                        history.onSelect(step.sequence);
-                      }
-                    }}
-                    onFocus={(event) => {
-                      showSummary({
-                        anchorElement: event.currentTarget,
-                        step,
-                        text: summary,
-                      });
-                    }}
-                    onMouseEnter={(event) => {
-                      if (isDragging) {
-                        return;
-                      }
-
-                      showHoveredSummary({
-                        anchorElement: event.currentTarget,
-                        step,
-                        text: summary,
-                      });
-                    }}
-                    onMouseLeave={closeHoveredSummary}
-                    title={summary}
-                    type="button"
-                  >
-                    <UserAvatar size="medium" user={profile} />
-
-                    {step.state === 'done' ? (
-                      <span className={classes.actionBadge}>
-                        <img alt="" src={getActionIcon(step.action)} />
-                      </span>
-                    ) : null}
-                    {isSelected ? (
-                      <span aria-hidden="true" className={classes.viewingBadge}>
-                        <img alt="" src={VIEWING} />
-                      </span>
-                    ) : null}
-                  </button>
-                </div>
+                  onSelect={history?.onSelect}
+                  profile={profile}
+                  step={step}
+                  summary={getSummary(step, profile.displayName)}
+                  summaryController={summaryController}
+                  top={virtualItem.start}
+                />
               );
             })}
           </div>
@@ -421,28 +325,4 @@ export function TurnQueue(props: Props) {
   function getSummary(step: QueueStep, playerName: string): string {
     return t(`summary.${step.state}.${step.action}`, { playerName });
   }
-}
-
-function getActionIcon(action: QueueStep['action']): string {
-  if (action === 'ban') {
-    return draftBanIcon;
-  }
-
-  if (action === 'pass') {
-    return passIcon;
-  }
-
-  if (action === 'deploy') {
-    return deployIcon;
-  }
-
-  if (action === 'recruit') {
-    return recruitIcon;
-  }
-
-  if (action === 'move' || action === 'tactic') {
-    return maneuverIcon;
-  }
-
-  return draftPickIcon;
 }

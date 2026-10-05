@@ -17,8 +17,7 @@
 .topRow,
 .identity,
 .privateResources,
-.handSlots,
-.resourceItems {
+.handSlots {
   display: flex;
   align-items: center;
 }
@@ -108,8 +107,7 @@
   gap: 3px;
 }
 
-.hand > strong,
-.resourceSection h3 {
+.hand > strong {
   margin: 0;
   color: var(--wc-color-cyan);
   font-size: 14px;
@@ -128,37 +126,8 @@
 }
 
 .handSlots > img,
-.handSlots > span,
-.handCoinButton {
+.handSlots > span {
   width: 52px;
-  height: 52px;
-}
-
-.handCoinButton {
-  display: grid;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  place-items: center;
-}
-
-.handCoinButton > span,
-.handCoinButton > img {
-  width: 100%;
-  height: 100%;
-}
-
-.handCoinButton:hover,
-.handCoinButton:focus-visible,
-.handCoinButton[aria-pressed='true'] {
-  border-color: var(--wc-color-cyan);
-  box-shadow: 0 0 12px rgb(21 217 237 / 34%);
-  outline: none;
-}
-
-.emptyHandSlot {
   height: 52px;
 }
 
@@ -174,156 +143,6 @@
   display: none;
 }
 
-.resourceSection {
-  width: min(454px, 100%);
-  display: grid;
-  gap: 4px;
-}
-
-.resourceHeader {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.recruitHint {
-  margin: 0;
-  color: var(--wc-color-cyan-soft);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.cancelRecruitSelection {
-  padding: 2px 6px;
-  border: 1px solid var(--wc-color-brass);
-  border-radius: 4px;
-  background: var(--wc-color-ink);
-  color: var(--wc-color-text);
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-}
-
-.cancelRecruitSelection:focus-visible,
-.recruitToken:focus-visible {
-  outline: 2px solid var(--wc-color-cyan);
-  outline-offset: 2px;
-}
-
-.resourceItems {
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.resourceItem {
-  width: 60px;
-  display: grid;
-  justify-items: center;
-}
-
-.resourceToken {
-  position: relative;
-  width: 56px;
-  height: 56px;
-}
-
-.recruitToken {
-  padding: 0;
-  border: 2px solid var(--wc-color-cyan);
-  border-radius: 50%;
-  background: rgb(21 217 237 / 10%);
-  box-shadow: 0 0 12px rgb(21 217 237 / 40%);
-  cursor: pointer;
-}
-
-.recruitToken:hover {
-  box-shadow: 0 0 18px rgb(21 217 237 / 70%);
-}
-
-.resourceToken > .resourceUnitToken {
-  width: 56px;
-}
-
-.discardCoin,
-.discardCoin > span,
-.discardCoin > img {
-  width: 48px;
-  height: 48px;
-}
-
-.discardSection {
-  width: min(300px, 100%);
-  flex: 1 1 180px;
-}
-
-.discardGroups,
-.openDiscardCoins {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.discardPile {
-  position: relative;
-  width: 56px;
-  display: grid;
-  place-items: center;
-}
-
-.discardPile > strong {
-  position: absolute;
-  right: -4px;
-  bottom: -2px;
-  min-width: 24px;
-  padding: 2px 6px;
-  border: 1px solid var(--wc-color-brass);
-  border-radius: 12px;
-  background: rgb(8 13 16 / 96%);
-  color: var(--wc-color-text);
-  font-size: 12px;
-  line-height: 16px;
-  text-align: center;
-}
-
-.resourceToken > .eliminatedUnitToken {
-  opacity: 0.58;
-}
-
-.resourceItem > strong {
-  z-index: 1;
-  padding: 2px 7px 3px;
-  border: 1px solid var(--wc-color-brass);
-  border-radius: 10px;
-  margin-top: -4px;
-  background: rgb(8 13 16 / 96%);
-  color: var(--wc-color-text);
-  font-size: 14px;
-  line-height: 17px;
-  white-space: nowrap;
-}
-
-.resourceItem > .eliminatedCount {
-  border-color: var(--wc-color-error);
-}
-
-.eliminatedMarker {
-  position: absolute;
-  top: 0;
-  right: -2px;
-  width: 20px;
-  height: 20px;
-  display: grid;
-  border: 1px solid var(--wc-color-error);
-  border-radius: 50%;
-  background: rgb(8 13 16 / 94%);
-  place-items: center;
-}
-
-.eliminatedMarker img {
-  width: 10px;
-  height: 10px;
-}
-
 @container (min-width: 420px) and (max-width: 700px) {
   .identity {
     gap: 12px;
@@ -332,10 +151,6 @@
 
   .publicResources {
     gap: 22px;
-  }
-
-  .resourceSection {
-    width: 210px;
   }
 }
 
@@ -392,46 +207,9 @@
     transform: translateY(-50%);
   }
 
-  .resourceSection {
-    width: 100%;
-  }
-
-  .resourceItems {
-    gap: 4px;
-  }
-
   .handSlots > img,
-  .handSlots > span,
-  .handCoinButton {
+  .handSlots > span {
     width: 40px;
     height: 40px;
-  }
-
-  .emptyHandSlot {
-    height: 40px;
-  }
-
-  .resourceToken {
-    width: 48px;
-    height: 48px;
-  }
-
-  .discardCoin,
-  .discardCoin > span,
-  .discardCoin > img {
-    width: 40px;
-    height: 40px;
-  }
-
-  .resourceToken > .resourceUnitToken {
-    width: 48px;
-  }
-
-  .resourceItem {
-    width: 54px;
-  }
-
-  .eliminatedMarker {
-    right: -3px;
   }
 }

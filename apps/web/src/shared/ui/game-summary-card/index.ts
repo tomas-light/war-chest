@@ -1,5 +1,3 @@
-export {
-  type GameSummaryMember,
-  type GameSummaryTeam,
-  GameSummaryCard,
-} from './GameSummaryCard';
+export type { GameSummaryMember, GameSummaryTeam } from './GameSummaryTeam';
+
+export { GameSummaryCard } from './GameSummaryCard';

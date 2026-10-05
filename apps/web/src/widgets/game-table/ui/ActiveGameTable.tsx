@@ -8,9 +8,9 @@ import type {
 } from '@war-chest/game-engine';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from '#/shared/i18n/useTranslation';
+import type { HandCoinClickInput } from '../model/HandCoinClickInput';
 import { BattlefieldBoard } from './BattlefieldBoard';
 import { GamePlayerSwitchButton } from './GamePlayerSwitchButton';
-import type { HandCoinClickInput } from './PlayerPanel';
 import { PlayerPanel } from './PlayerPanel';
 import classes from './ActiveGameTable.module.scss';
 

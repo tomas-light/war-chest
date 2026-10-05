@@ -1,14 +1,3 @@
-export interface GameWheelAction {
-  enabled: boolean;
-  id:
-    | 'attack'
-    | 'capture'
-    | 'deploy'
-    | 'initiative'
-    | 'maneuver'
-    | 'move'
-    | 'pass'
-    | 'recruit'
-    | 'reinforce'
-    | 'tactic';
-}
+import type { UnitWheelAction } from '#/entities/unit';
+
+export type GameWheelAction = UnitWheelAction;

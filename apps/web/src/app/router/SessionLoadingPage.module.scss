@@ -1,26 +1,5 @@
-.transition {
-  --session-header-height: 78px;
-
-  min-height: 100vh;
-}
-
-.sessionErrorActions {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  margin-top: 28px;
-}
-
 .loadingPageEntering {
   animation: route-fade-in 200ms ease-out both;
-}
-
-.pageEntering {
-  animation: page-fade-in 200ms ease-out both;
-}
-
-.pageEnteringWithHeader main {
-  animation: page-fade-in 200ms ease-out both;
 }
 
 .loadingPageLeaving,
@@ -66,8 +45,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pageEntering,
-  .pageEnteringWithHeader main,
   .loadingPageEntering {
     animation: none;
   }
@@ -76,15 +53,5 @@
   .loadingPageLeavingWithHeader {
     display: none;
     animation: none;
-  }
-}
-
-@media (width <= 680px) {
-  .transition {
-    --session-header-height: 127px;
-  }
-
-  .sessionErrorActions {
-    justify-content: center;
   }
 }

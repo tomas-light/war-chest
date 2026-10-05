@@ -1,0 +1,26 @@
+.animatedContent {
+  overflow: hidden;
+  transition: height 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animatedContentInner {
+  min-width: 0;
+  display: flow-root;
+}
+
+@keyframes energy-pulse {
+  0%,
+  100% {
+    opacity: 0.48;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animatedContent {
+    transition: none;
+  }
+}

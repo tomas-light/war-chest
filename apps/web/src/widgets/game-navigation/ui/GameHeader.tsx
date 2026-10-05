@@ -1,26 +1,15 @@
 import clsx from 'clsx';
-import {
-  type KeyboardEvent,
-  type MouseEvent,
-  type ReactNode,
-  lazy,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type ReactNode, lazy, Suspense } from 'react';
 import { Link } from 'react-router';
-import { useAuthSession } from '#/entities/auth-session';
 import { UserAvatar } from '#/entities/user';
 import { LanguageSelector } from '#/features/change-language';
-import { useApiErrorMessage } from '#/shared/api';
 import { appRoutes } from '#/shared/config';
 import { useTranslation } from '#/shared/i18n/useTranslation';
 import { WarChestLogo } from '#/shared/ui/war-chest-logo';
 import GAME_ICON_BACK from '../assets/gameIconBack.svg';
 import GAME_ICON_CLOSE_LOBBY from '../assets/gameIconCloseLobby.svg';
 import GAME_ICON_MENU from '../assets/gameIconMenu.svg';
-import GAME_ICON_SURRENDER from '../assets/gameIconSurrender.svg';
+import { useGameHeaderMenu } from '../model/useGameHeaderMenu';
 import classes from './GameHeader.module.scss';
 
 const DeveloperPanel = import.meta.env.DEV
@@ -57,33 +46,22 @@ export function GameHeader(props: Props) {
   const { t } = useTranslation('widgets/game-navigation', {
     keyPrefix: 'GameHeader',
   });
-  const getApiErrorMessage = useApiErrorMessage();
-  const { logout, session } = useAuthSession();
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isDeveloperPanelOpen, setIsDeveloperPanelOpen] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!isMenuOpen) {
-      return;
-    }
-
-    const previousActiveElement = document.activeElement;
-    const menuButtonElement = menuButtonRef.current;
-    const firstFocusableElement = getFocusableElements(menuRef.current)[0];
-    firstFocusableElement?.focus();
-
-    return () => {
-      if (previousActiveElement instanceof HTMLElement) {
-        previousActiveElement.focus();
-      } else {
-        menuButtonElement?.focus();
-      }
-    };
-  }, [isMenuOpen]);
+  const {
+    session,
+    errorMessage,
+    isDeveloperPanelOpen,
+    isLoggingOut,
+    isMenuOpen,
+    menuButtonRef,
+    menuRef,
+    openMenu,
+    closeMenu,
+    openDeveloperPanel,
+    closeDeveloperPanel,
+    handleOutsideClick,
+    handleMenuKeyDown,
+    handleLogout,
+  } = useGameHeaderMenu();
 
   return (
     <>
@@ -221,102 +199,5 @@ export function GameHeader(props: Props) {
         </Suspense>
       )}
     </>
-  );
-
-  function openMenu(): void {
-    setIsMenuOpen(true);
-  }
-
-  function closeMenu(): void {
-    setIsMenuOpen(false);
-  }
-
-  function openDeveloperPanel(): void {
-    closeMenu();
-    setIsDeveloperPanelOpen(true);
-  }
-
-  function closeDeveloperPanel(): void {
-    setIsDeveloperPanelOpen(false);
-  }
-
-  function handleOutsideClick(event: MouseEvent<HTMLDivElement>): void {
-    if (event.target === event.currentTarget) {
-      closeMenu();
-    }
-  }
-
-  function handleMenuKeyDown(event: KeyboardEvent<HTMLElement>): void {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeMenu();
-      return;
-    }
-
-    if (event.key !== 'Tab') {
-      return;
-    }
-
-    const focusableElements = getFocusableElements(menuRef.current);
-    const firstElement = focusableElements[0];
-    const lastElement = focusableElements.at(-1);
-
-    if (event.shiftKey && document.activeElement === firstElement) {
-      event.preventDefault();
-      lastElement?.focus();
-    } else if (!event.shiftKey && document.activeElement === lastElement) {
-      event.preventDefault();
-      firstElement?.focus();
-    }
-  }
-
-  async function handleLogout(): Promise<void> {
-    setErrorMessage(null);
-    setIsLoggingOut(true);
-
-    try {
-      await logout();
-    } catch (error: unknown) {
-      setErrorMessage(getApiErrorMessage(error));
-    } finally {
-      setIsLoggingOut(false);
-    }
-  }
-}
-
-interface GameHeaderActionProps {
-  disabled?: boolean;
-  kind: 'close' | 'surrender';
-  label: string;
-  onClick(this: void): void;
-}
-
-export function GameHeaderAction(props: GameHeaderActionProps) {
-  const { disabled = false, kind, label, onClick } = props;
-  const actionIcon =
-    kind === 'close' ? GAME_ICON_CLOSE_LOBBY : GAME_ICON_SURRENDER;
-
-  return (
-    <button
-      aria-label={label}
-      className={clsx(classes.iconButton, classes.contextAction)}
-      disabled={disabled}
-      onClick={onClick}
-      type="button"
-    >
-      <img alt="" className={classes.actionIcon} src={actionIcon} />
-    </button>
-  );
-}
-
-function getFocusableElements(container: HTMLElement | null): HTMLElement[] {
-  if (container === null) {
-    return [];
-  }
-
-  return Array.from(
-    container.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), select, [tabindex]:not([tabindex="-1"])'
-    )
   );
 }

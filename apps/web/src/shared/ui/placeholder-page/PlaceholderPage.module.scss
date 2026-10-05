@@ -226,16 +226,6 @@ a.logoFrame:focus-visible {
   line-height: 1.6;
 }
 
-.animatedContent {
-  overflow: hidden;
-  transition: height 380ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.animatedContentInner {
-  min-width: 0;
-  display: flow-root;
-}
-
 @keyframes energy-pulse {
   0%,
   100% {
@@ -335,9 +325,5 @@ a.logoFrame:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .logoFrame:before {
     animation: none;
-  }
-
-  .animatedContent {
-    transition: none;
   }
 }

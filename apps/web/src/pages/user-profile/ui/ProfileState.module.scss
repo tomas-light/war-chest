@@ -1,0 +1,44 @@
+.page {
+  width: min(920px, calc(100% - 32px));
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  padding: 32px 0 48px;
+  margin: 0 auto;
+}
+
+.section {
+  border: 1px solid var(--wc-color-border);
+  background: var(--wc-color-surface);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 22%);
+}
+
+.section {
+  padding: 20px;
+  border-radius: 3px 16px;
+
+  h2 {
+    margin: 0 0 14px;
+    color: var(--wc-color-brass);
+  }
+}
+
+.state {
+  min-height: 320px;
+  display: grid;
+  gap: 14px;
+  place-items: center;
+  text-align: center;
+
+  h1,
+  p {
+    margin: 0;
+  }
+}
+
+@media (width <= 600px) {
+  .page {
+    width: min(100% - 20px, 920px);
+    padding-top: 18px;
+  }
+}

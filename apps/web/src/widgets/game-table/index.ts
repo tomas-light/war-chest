@@ -1,2 +1,3 @@
 export { ActiveGameTable } from './ui/ActiveGameTable';
-export type { HandCoinClickInput } from './ui/PlayerPanel';
+
+export type { HandCoinClickInput } from './model/HandCoinClickInput';

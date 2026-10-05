@@ -4,70 +4,10 @@
   margin: 0 auto;
 }
 
-.selectionPage {
-  width: min(1248px, 100%);
-  padding: 42px 24px;
-}
-
 .state h1 {
   margin: 4px 0 8px;
   font-family: var(--wc-font-display);
   font-size: clamp(34px, 5vw, 52px);
-}
-
-.runtimeStatus {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  border: 1px solid rgb(199 150 53 / 24%);
-  border-radius: 2px 12px;
-  margin-bottom: 20px;
-  background: rgb(8 13 16 / 68%);
-  color: var(--wc-color-text-muted);
-  font-size: 12px;
-}
-
-.runtimeStatus span:before {
-  width: 7px;
-  height: 7px;
-  display: inline-block;
-  border-radius: 50%;
-  margin-right: 8px;
-  background: var(--wc-color-brass);
-  content: '';
-}
-
-.runtimeStatus span[data-ready='true']:before {
-  background: var(--wc-color-cyan);
-  box-shadow: 0 0 8px var(--wc-color-cyan);
-}
-
-.runtimeStatus p {
-  margin: 0;
-  color: var(--wc-color-error);
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-
-.finishedLayout {
-  display: grid;
-  grid-template-columns: minmax(0, 964px) minmax(320px, 400px);
-  gap: 24px;
-  align-items: start;
-}
-
-.stageLayout {
-  display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
 }
 
 .state {
@@ -88,73 +28,12 @@
   color: var(--wc-color-error);
 }
 
-.actionPanel {
-  position: fixed;
-  z-index: 60;
-  right: 16px;
-  bottom: 16px;
-  left: 16px;
-  width: min(560px, calc(100% - 32px));
-  display: grid;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--wc-color-brass);
-  border-radius: 4px 18px;
-  margin: 0 auto;
-  background: var(--wc-color-ink);
-  box-shadow: 0 18px 48px rgb(0 0 0 / 62%);
-  color: var(--wc-color-text);
-}
-
-.actionPanel strong {
-  color: var(--wc-color-brass-bright);
-  font-family: var(--wc-font-display);
-}
-
-.draftControls {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.draftError {
-  position: fixed;
-  z-index: 61;
-  right: 16px;
-  bottom: 190px;
-  left: 16px;
-  width: min(560px, calc(100% - 32px));
-  padding: 10px;
-  border: 1px solid var(--wc-color-error);
-  margin: 0 auto;
-  background: var(--wc-color-ink);
-  color: var(--wc-color-error);
-}
-
-@media (width <= 900px) {
-  .layout,
-  .finishedLayout {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (width <= 620px) {
-  .page,
-  .selectionPage {
+  .page {
     padding: 18px 14px 32px;
-  }
-
-  .runtimeStatus {
-    flex-direction: column;
-    align-items: start;
   }
 
   .state button {
     width: 100%;
-  }
-
-  .stageLayout {
-    grid-template-columns: 68px minmax(0, 1fr);
-    gap: 10px;
   }
 }
