@@ -242,6 +242,7 @@ export interface WarChestResources {
       chooseDeployCell: '';
       chooseMoveCell: '';
       chooseMoveUnit: '';
+      chooseTacticMoveCell: '';
       chooseTacticUnit: '{{number}} {{total}} {{unit}}';
       confirmTurn: '';
       connecting: '';
@@ -598,6 +599,15 @@ export interface WarChestResources {
       rules: '';
       rulesUnavailable: '';
     };
+    GameHeaderScore: {
+      black: '';
+      controlledPoints: '{{count}} {{team}}';
+      initiative: '';
+      playerFallback: '{{seat}}';
+      score: '';
+      switchPlayer: '{{team}}';
+      white: '';
+    };
   };
   'widgets/game-positions': {
     PlayerPosition: {
@@ -897,6 +907,7 @@ export interface WarChestTranslationParameters {
   'pages/active-game.ActiveGamePage.chooseDeployCell': null;
   'pages/active-game.ActiveGamePage.chooseMoveCell': null;
   'pages/active-game.ActiveGamePage.chooseMoveUnit': null;
+  'pages/active-game.ActiveGamePage.chooseTacticMoveCell': null;
   'pages/active-game.ActiveGamePage.chooseTacticUnit': {
     number: unknown;
     total: unknown;
@@ -1217,6 +1228,16 @@ export interface WarChestTranslationParameters {
   'widgets/game-navigation.GameHeader.profile': null;
   'widgets/game-navigation.GameHeader.rules': null;
   'widgets/game-navigation.GameHeader.rulesUnavailable': null;
+  'widgets/game-navigation.GameHeaderScore.black': null;
+  'widgets/game-navigation.GameHeaderScore.controlledPoints': {
+    count: unknown;
+    team: unknown;
+  };
+  'widgets/game-navigation.GameHeaderScore.initiative': null;
+  'widgets/game-navigation.GameHeaderScore.playerFallback': { seat: unknown };
+  'widgets/game-navigation.GameHeaderScore.score': null;
+  'widgets/game-navigation.GameHeaderScore.switchPlayer': { team: unknown };
+  'widgets/game-navigation.GameHeaderScore.white': null;
   'widgets/game-positions.PlayerPosition.available': null;
   'widgets/game-positions.PlayerPosition.blackTeam': null;
   'widgets/game-positions.PlayerPosition.connected': { seat: unknown };

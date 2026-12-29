@@ -81,40 +81,6 @@
   justify-self: start;
 }
 
-.openGameButton {
-  width: 44px;
-  min-height: 44px;
-  display: grid;
-  padding: 0;
-  border-radius: 2px 12px;
-  place-items: center;
-}
-
-.openGameIcon {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-}
-
-.playerIdentity {
-  min-width: 0;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.playerIdentity strong {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--wc-color-text);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .state {
   place-items: center;
   text-align: center;

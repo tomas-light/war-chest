@@ -1,0 +1,43 @@
+.iconButton {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  display: grid;
+  flex: 0 0 44px;
+  padding: 0;
+  border: 1px solid rgb(199 150 53 / 45%);
+  border-radius: 50%;
+  background: rgb(8 13 16 / 72%);
+  color: var(--wc-color-brass-bright);
+  cursor: pointer;
+  place-items: center;
+}
+
+.iconButton:hover,
+.iconButton:focus-visible {
+  border-color: var(--wc-color-cyan);
+  box-shadow: 0 0 12px rgb(21 217 237 / 24%);
+  color: var(--wc-color-cyan-soft);
+  outline: none;
+}
+
+.iconButton:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.actionIcon {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+@media (width <= 560px) {
+  .iconButton {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}

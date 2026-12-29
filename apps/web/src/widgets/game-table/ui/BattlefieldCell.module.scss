@@ -1,0 +1,101 @@
+@use './battlefieldMeasurements' as measurements;
+
+.cell {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.cell {
+  width: measurements.battlefield-width-percentage(measurements.$duel-ground-cell-reference-width);
+  aspect-ratio: measurements.$flat-top-hexagon-aspect-ratio;
+}
+
+.compactCell {
+  width: measurements.battlefield-width-percentage(measurements.$team-ground-cell-reference-width);
+}
+
+.controlPointCell {
+  z-index: 2;
+  width: measurements.battlefield-width-percentage(measurements.$duel-control-point-reference-width);
+  aspect-ratio: 1;
+}
+
+.compactControlPointCell {
+  width: measurements.battlefield-width-percentage(measurements.$team-control-point-reference-width);
+}
+
+.duelCell,
+.teamCoreCell,
+.teamZoneCell {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.duelCell {
+  background-image: url('../assets/duelCell.svg');
+}
+
+.teamCoreCell {
+  background-image: url('../assets/teamCoreCell.svg');
+}
+
+.teamZoneCell {
+  background-image: url('../assets/teamZoneCell.svg');
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--wc-color-cyan);
+  outline-offset: 3px;
+}
+
+.controlPointCell > span {
+  width: 100%;
+}
+
+.deployTarget {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  border: 2px solid var(--wc-color-cyan);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: transparent;
+  box-shadow: 0 0 16px rgb(21 217 237 / 40%);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.moveTarget {
+  position: absolute;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  inset: 0;
+}
+
+.groundMoveHighlight {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 102.5325%;
+  transform: translate(-50%, -50%);
+}
+
+.compactCell .groundMoveHighlight {
+  width: 102.7315%;
+}
+
+.deployTarget:focus-visible,
+.moveTarget:focus-visible {
+  outline: 2px solid var(--wc-color-cyan-soft);
+  outline-offset: 3px;
+}

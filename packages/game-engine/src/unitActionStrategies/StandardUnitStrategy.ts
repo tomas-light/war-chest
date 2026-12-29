@@ -1,5 +1,6 @@
-import type { BattlefieldUnit } from '../Battlefield.js';
+import type { BattlefieldUnit, CellId } from '../Battlefield.js';
 import type { UnitManeuver } from '../command-data/TurnCommandData.js';
+import type { UnitDeploymentInput } from '../UnitDeploymentInput.js';
 import type { UnitId } from '../UnitId.js';
 import type {
   UnitTacticInput,
@@ -24,6 +25,24 @@ export abstract class StandardUnitStrategy {
     void mode;
 
     return false;
+  }
+
+  getDeployCells(input: UnitDeploymentInput): CellId[] {
+    const { battlefield, layout, playerId, players } = input;
+    const player = players.find((item) => item.id === playerId);
+
+    if (player === undefined || !this.canDeploy(battlefield.units, playerId)) {
+      return [];
+    }
+
+    return battlefield.controlPoints
+      .filter(
+        (point) =>
+          point.ownerTeam === player.team &&
+          layout.cells.some((cell) => cell.cellId === point.cellId) &&
+          !battlefield.units.some((unit) => unit.cellId === point.cellId)
+      )
+      .map((point) => point.cellId);
   }
 
   canDeploy(units: readonly BattlefieldUnit[], playerId: string): boolean {

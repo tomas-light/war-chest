@@ -60,8 +60,7 @@ button.ornament:focus-visible {
   user-select: none;
 }
 
-.dragging,
-.dragging .avatarButton {
+.dragging {
   cursor: grabbing;
 }
 
@@ -77,110 +76,6 @@ button.ornament:focus-visible {
 
 .steps::-webkit-scrollbar {
   display: none;
-}
-
-.step {
-  position: absolute;
-  left: 0;
-  width: 48px;
-  height: 48px;
-}
-
-.avatarButton {
-  position: relative;
-  width: 48px;
-  height: 48px;
-  display: grid;
-  padding: 0;
-  border: 1px solid var(--wc-color-brass);
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  place-items: center;
-  transition:
-    border-color 360ms ease,
-    border-width 360ms ease,
-    box-shadow 360ms ease;
-}
-
-.avatarButton > span:first-child {
-  width: 40px;
-  height: 40px;
-}
-
-.step[data-state='current'] .avatarButton {
-  border: 3px solid var(--wc-color-cyan);
-  box-shadow: 0 0 0 3px
-    color-mix(in sRGB, var(--wc-color-cyan) 20%, transparent);
-}
-
-.step[data-state='done'] .avatarButton {
-  border-color: rgb(199 150 53 / 65%);
-}
-
-.step[data-state='done'] .avatarButton > span:first-child {
-  opacity: 0.35;
-}
-
-.step[data-state='upcoming'] .avatarButton > span:first-child {
-  opacity: 0.75;
-}
-
-.step[data-state='selected'] .avatarButton > span:first-child {
-  opacity: 0.75;
-}
-
-.avatarButton:hover {
-  border-color: var(--wc-color-brass-bright);
-}
-
-.avatarButton:active {
-  background: color-mix(in sRGB, var(--wc-color-cyan) 15%, transparent);
-}
-
-.viewingBadge {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 22px;
-  height: 22px;
-  display: grid;
-  border-radius: 50%;
-  background: var(--wc-color-ink);
-  place-items: center;
-}
-
-.viewingBadge img {
-  width: 14px;
-  height: 14px;
-}
-
-.avatarButton > span:first-child {
-  transition: opacity 360ms ease;
-}
-
-.avatarButton:focus-visible {
-  outline: 2px solid var(--wc-color-cyan-soft);
-  outline-offset: 3px;
-}
-
-.actionBadge {
-  position: absolute;
-  right: -1px;
-  bottom: -1px;
-  width: 22px;
-  height: 22px;
-  display: grid;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--wc-color-ink);
-  place-items: center;
-}
-
-.actionBadge img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
 }
 
 .summary {
@@ -211,12 +106,5 @@ button.ornament:focus-visible {
 
   .steps {
     gap: 8px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .avatarButton,
-  .avatarButton > span:first-child {
-    transition: none;
   }
 }

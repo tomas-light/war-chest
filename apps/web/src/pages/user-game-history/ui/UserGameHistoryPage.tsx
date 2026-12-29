@@ -1,23 +1,18 @@
-import type {
-  UserFinishedGame,
-  UserGameParticipant,
-} from '@war-chest/api-contracts';
-import { type PropsWithChildren, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import {
   usePublicUserQuery,
   UserAvatar,
-  UserProfileLink,
   useUserGamesQuery,
 } from '#/entities/user';
 import { appRoutes } from '#/shared/config';
 import { useTranslation } from '#/shared/i18n/useTranslation';
 import { Button } from '#/shared/ui/button';
-import {
-  type GameSummaryTeam,
-  GameSummaryCard,
-} from '#/shared/ui/game-summary-card';
 import { LoadingIndicator } from '#/shared/ui/loading-indicator';
+import { GameCard } from './GameCard';
+import { HistoryError } from './HistoryError';
+import { HistoryInlineState } from './HistoryInlineState';
+import { HistoryLoading } from './HistoryLoading';
 import classes from './UserGameHistoryPage.module.scss';
 
 export function UserGameHistoryPage() {
@@ -140,142 +135,6 @@ export function UserGameHistoryPage() {
           </Button>
         ) : null}
       </section>
-    </main>
-  );
-}
-
-interface GameCardProps {
-  dateFormatter: Intl.DateTimeFormat;
-  game: UserFinishedGame;
-}
-
-function GameCard(props: GameCardProps) {
-  const { dateFormatter, game } = props;
-  const { t } = useTranslation('pages/user-game-history', {
-    keyPrefix: 'GameCard',
-  });
-  const { t: tTeam } = useTranslation('pages/user-game-history', {
-    keyPrefix: 'Team',
-  });
-  const whitePlayers = game.participants.filter(
-    (participant) => participant.team === 'white'
-  );
-  const blackPlayers = game.participants.filter(
-    (participant) => participant.team === 'black'
-  );
-  const teams: readonly [GameSummaryTeam, GameSummaryTeam] = [
-    {
-      isWinner: game.winnerTeam === 'white',
-      members: whitePlayers.map((player) => ({
-        content: <HistoryPlayer player={player} />,
-        id: player.id,
-      })),
-      name: t('whiteTeam'),
-    },
-    {
-      isWinner: game.winnerTeam === 'black',
-      members: blackPlayers.map((player) => ({
-        content: <HistoryPlayer player={player} />,
-        id: player.id,
-      })),
-      name: t('blackTeam'),
-    },
-  ];
-
-  return (
-    <GameSummaryCard
-      action={
-        <Link
-          className={classes.primaryAction}
-          to={appRoutes.history.gameId(game.id).url()}
-        >
-          {t('viewGame')}
-        </Link>
-      }
-      dateLabel={dateFormatter.format(new Date(game.finishedAt))}
-      dateTime={game.finishedAt}
-      description={
-        <p>
-          {t('yourTeam', {
-            team: game.team === 'white' ? t('whiteTeam') : t('blackTeam'),
-          })}
-          {' · '}
-          {t('configuration', {
-            format: t(`format.${game.settings.format}`),
-            selection: t(`selection.${game.settings.cardSelectionMode}`),
-          })}
-        </p>
-      }
-      heading={game.result === 'victory' ? t('victory') : t('defeat')}
-      headingTone={game.result}
-      teams={teams}
-      versusLabel="VS"
-      winnerLabel={tTeam('winner')}
-    />
-  );
-}
-
-interface HistoryPlayerProps {
-  player: UserGameParticipant;
-}
-
-function HistoryPlayer(props: HistoryPlayerProps) {
-  const { player } = props;
-  const { t } = useTranslation('pages/user-game-history', {
-    keyPrefix: 'Team',
-  });
-
-  return (
-    <div className={classes.player}>
-      <UserAvatar size="small" user={player} />
-      <div>
-        <UserProfileLink user={player} />
-        <small>{t('seat', { seat: player.seat })}</small>
-      </div>
-    </div>
-  );
-}
-
-function HistoryInlineState(props: PropsWithChildren) {
-  return <div className={classes.inlineState}>{props.children}</div>;
-}
-
-interface HistoryLoadingProps {
-  label: string;
-}
-
-function HistoryLoading(props: HistoryLoadingProps) {
-  return (
-    <main className={classes.page}>
-      <div className={classes.pageState}>
-        <LoadingIndicator label={props.label} />
-      </div>
-    </main>
-  );
-}
-
-interface HistoryErrorProps {
-  message: string;
-  onRetry: VoidFunction | undefined;
-}
-
-function HistoryError(props: HistoryErrorProps) {
-  const { message, onRetry } = props;
-  const { t } = useTranslation('pages/user-game-history', {
-    keyPrefix: 'HistoryError',
-  });
-
-  return (
-    <main className={classes.page}>
-      <div className={classes.pageState}>
-        <h1>{t('title')}</h1>
-        <p className={classes.error} role="alert">
-          {message}
-        </p>
-        {onRetry === undefined ? null : (
-          <Button onClick={onRetry}>{t('retry')}</Button>
-        )}
-      </div>
     </main>
   );
 }

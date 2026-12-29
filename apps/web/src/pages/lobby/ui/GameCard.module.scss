@@ -1,0 +1,18 @@
+.openGameButton {
+  width: 44px;
+  min-height: 44px;
+  display: grid;
+  padding: 0;
+  border-radius: 2px 12px;
+  place-items: center;
+}
+
+.openGameIcon {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}

@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import swapSidesIcon from './swapSidesIcon.svg';
 import classes from './SwapPositionsButton.module.scss';
 
@@ -7,12 +7,14 @@ interface Props extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   'children'
 > {
+  icon?: ReactNode;
   touchTarget?: 'control' | 'mobile';
 }
 
 export function SwapPositionsButton(props: Props) {
   const {
     className,
+    icon,
     touchTarget = 'control',
     type = 'button',
     ...buttonProps
@@ -26,7 +28,7 @@ export function SwapPositionsButton(props: Props) {
       type={type}
     >
       <span className={classes.control}>
-        <img alt="" className={classes.icon} src={swapSidesIcon} />
+        {icon ?? <img alt="" className={classes.icon} src={swapSidesIcon} />}
       </span>
     </button>
   );

@@ -1,9 +1,9 @@
 import type { GameCoin, GameView } from '@war-chest/game-engine';
 import { useState } from 'react';
-import { RoyalToken, UnitToken } from '#/entities/game-assets';
 import { useTranslation } from '#/shared/i18n/useTranslation';
 import { Button } from '#/shared/ui/button';
 import { usePassTurnMutation } from '../api/usePassTurnMutation';
+import { Coin } from './Coin';
 import classes from './PassTurnAction.module.scss';
 
 interface Props {
@@ -102,18 +102,4 @@ function getCoinKey(coin: GameCoin, index: number): string {
   }
 
   return `${coin.kind}-${index}`;
-}
-
-interface CoinProps {
-  coin: GameCoin;
-}
-
-function Coin(props: CoinProps) {
-  const { coin } = props;
-
-  if (coin.kind === 'royal') {
-    return <RoyalToken size="compact" />;
-  }
-
-  return <UnitToken color="brass" size="compact" unit={coin.unitId} />;
 }

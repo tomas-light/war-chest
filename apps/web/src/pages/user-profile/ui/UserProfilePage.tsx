@@ -1,19 +1,13 @@
-import { type AvatarPresetId, AVATAR_PRESETS } from '@war-chest/api-contracts';
+import { AVATAR_PRESETS } from '@war-chest/api-contracts';
 import clsx from 'clsx';
-import { type ChangeEvent, type PropsWithChildren, useState } from 'react';
-import { Link, useParams } from 'react-router';
-import { useAuthSession } from '#/entities/auth-session';
-import {
-  AvatarPresetImage,
-  usePublicUserQuery,
-  UserAvatar,
-} from '#/entities/user';
-import { useApiErrorMessage } from '#/shared/api';
-import { appRoutes } from '#/shared/config';
+import { AvatarPresetImage, UserAvatar } from '#/entities/user';
 import { useTranslation } from '#/shared/i18n/useTranslation';
 import { Button } from '#/shared/ui/button';
 import { LoadingIndicator } from '#/shared/ui/loading-indicator';
 import { TextField } from '#/shared/ui/text-field';
+import { useUserProfile } from '../model/useUserProfile';
+import { HistorySection } from './HistorySection';
+import { ProfileState } from './ProfileState';
 import classes from './UserProfilePage.module.scss';
 
 export function UserProfilePage() {
@@ -21,30 +15,28 @@ export function UserProfilePage() {
     keyPrefix: 'UserProfilePage',
   });
 
-  const { userId } = useParams();
+  const {
+    displayName,
+    errorMessage,
+    isPending,
+    publicUserQuery,
+    removeAvatar,
+    saveDisplayName,
+    selectPreset,
+    session,
+    setDisplayName,
+    successMessage,
+    uploadAvatar,
+    userId,
+  } = useUserProfile();
+
   const {
     data: publicUser,
     error: publicUserError,
     isError: isPublicUserError,
     isPending: isPublicUserPending,
     refetch: refetchPublicUser,
-  } = usePublicUserQuery(userId ?? '');
-
-  const {
-    removeAvatar: removeCurrentUserAvatar,
-    selectAvatarPreset,
-    session,
-    updateDisplayName,
-    uploadAvatar: uploadCurrentUserAvatar,
-  } = useAuthSession();
-
-  const getApiErrorMessage = useApiErrorMessage();
-  const [displayName, setDisplayName] = useState(
-    session?.user.displayName ?? ''
-  );
-  const [isPending, setIsPending] = useState(false);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  } = publicUserQuery;
 
   if (userId !== undefined) {
     if (isPublicUserPending) {
@@ -106,10 +98,7 @@ export function UserProfilePage() {
         onSubmit={(event) => {
           event.preventDefault();
 
-          void mutateProfile(
-            () => updateDisplayName(displayName),
-            t('nicknameSaved')
-          );
+          void saveDisplayName();
         }}
       >
         <h2>{t('nicknameTitle')}</h2>
@@ -186,92 +175,6 @@ export function UserProfilePage() {
           </p>
         )}
       </div>
-    </main>
-  );
-
-  function selectPreset(presetId: AvatarPresetId): Promise<void> {
-    if (currentUser.avatarVersion === `preset:${presetId}`) {
-      return Promise.resolve();
-    }
-
-    return mutateProfile(() => selectAvatarPreset(presetId), t('avatarSaved'));
-  }
-
-  function uploadAvatar(event: ChangeEvent<HTMLInputElement>): void {
-    const [file] = event.target.files ?? [];
-
-    if (file === undefined) {
-      return;
-    }
-
-    void mutateProfile(() => uploadCurrentUserAvatar(file), t('avatarSaved'));
-    event.target.value = '';
-  }
-
-  function removeAvatar(): Promise<void> {
-    return mutateProfile(removeCurrentUserAvatar, t('avatarRemoved'));
-  }
-
-  async function mutateProfile(
-    mutation: () => Promise<unknown>,
-    success: string
-  ): Promise<void> {
-    if (isPending) {
-      return;
-    }
-
-    setIsPending(true);
-    setErrorMessage(null);
-    setSuccessMessage(null);
-
-    try {
-      await mutation();
-      setSuccessMessage(success);
-    } catch (error) {
-      setErrorMessage(getApiErrorMessage(error));
-    } finally {
-      setIsPending(false);
-    }
-  }
-}
-
-interface HistorySectionProps {
-  isPublic?: boolean;
-  userId: string;
-}
-
-function HistorySection(props: HistorySectionProps) {
-  const { isPublic = false, userId } = props;
-  const { t } = useTranslation('pages/user-profile', {
-    keyPrefix: 'HistorySection',
-  });
-
-  return (
-    <section
-      className={clsx(classes.section, classes.historySection, {
-        [classes.publicHistorySection]: isPublic,
-      })}
-    >
-      <div>
-        <h2>{t('title')}</h2>
-        <p className={classes.help}>{t('description')}</p>
-      </div>
-      <Link
-        className={classes.historyLink}
-        to={appRoutes.users.userId(userId).history.url()}
-      >
-        {t('openHistory')}
-      </Link>
-    </section>
-  );
-}
-
-function ProfileState(props: PropsWithChildren) {
-  return (
-    <main className={classes.page}>
-      <section className={clsx(classes.section, classes.state)}>
-        {props.children}
-      </section>
     </main>
   );
 }

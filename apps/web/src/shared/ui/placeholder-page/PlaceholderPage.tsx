@@ -1,25 +1,17 @@
-import {
-  type CSSProperties,
-  type PropsWithChildren,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type ReactNode } from 'react';
 import { useTranslation } from '../../i18n/useTranslation';
 import { WarChestLogo } from '../war-chest-logo';
+import { AnimatedContent } from './AnimatedContent';
 import classes from './PlaceholderPage.module.scss';
 
-const ANIMATED_CONTENT_CLIP_GUARD_PX = 1;
-
-interface PlaceholderPageProps {
+interface Props {
   children?: ReactNode;
   description: string;
   logoHref?: string;
   title: string;
 }
 
-export function PlaceholderPage(props: PlaceholderPageProps) {
+export function PlaceholderPage(props: Props) {
   const { children, description, logoHref, title } = props;
   const { t } = useTranslation('shared/ui', {
     keyPrefix: 'PlaceholderPage',
@@ -51,41 +43,5 @@ export function PlaceholderPage(props: PlaceholderPageProps) {
         </div>
       </section>
     </main>
-  );
-}
-
-function AnimatedContent(props: PropsWithChildren) {
-  const { children } = props;
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [contentHeight, setContentHeight] = useState<number>();
-  const animatedStyle: CSSProperties | undefined =
-    contentHeight === undefined ? undefined : { height: contentHeight };
-
-  useEffect(() => {
-    const contentElement = contentRef.current;
-
-    if (contentElement === null) {
-      return;
-    }
-
-    const resizeObserver = new ResizeObserver(([entry]) => {
-      if (entry !== undefined) {
-        setContentHeight(
-          Math.ceil(entry.contentRect.height) + ANIMATED_CONTENT_CLIP_GUARD_PX
-        );
-      }
-    });
-
-    resizeObserver.observe(contentElement);
-
-    return () => resizeObserver.disconnect();
-  }, []);
-
-  return (
-    <div className={classes.animatedContent} style={animatedStyle}>
-      <div ref={contentRef} className={classes.animatedContentInner}>
-        {children}
-      </div>
-    </div>
   );
 }

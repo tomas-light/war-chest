@@ -1,0 +1,36 @@
+.sessionErrorActions {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 28px;
+}
+
+@keyframes route-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  0%,
+  50% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes loading-fade-out {
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (width <= 680px) {
+  .sessionErrorActions {
+    justify-content: center;
+  }
+}

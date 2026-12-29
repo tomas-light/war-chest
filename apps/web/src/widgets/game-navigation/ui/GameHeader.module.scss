@@ -25,6 +25,21 @@
   align-items: center;
 }
 
+.withGameInfo {
+  grid-template-columns: minmax(100px, 156px) minmax(0, 1fr) minmax(92px, 156px);
+  gap: 8px;
+  padding-top: 2px;
+  padding-bottom: 3px;
+}
+
+.accessibleStage {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .rightActions {
   justify-content: flex-end;
 }
@@ -106,12 +121,6 @@
 .synchronization:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
-}
-
-.actionIcon {
-  width: 24px;
-  height: 24px;
-  display: block;
 }
 
 .menuBackdrop {
@@ -227,10 +236,33 @@
   font-size: 13px;
 }
 
+@media (width <= 1000px) {
+  .withGameInfo {
+    grid-template-columns: 116px minmax(0, 1fr) 116px;
+  }
+}
+
+@media (width <= 760px) {
+  .withGameInfo {
+    min-height: 64px;
+    grid-template-columns: 92px minmax(0, 1fr) 92px;
+    gap: 4px;
+    padding: 0 8px;
+  }
+
+  .withGameInfo .logo {
+    display: none;
+  }
+}
+
 @media (width <= 560px) {
   .header {
     min-height: 64px;
     padding: 9px 8px;
+  }
+
+  .withGameInfo {
+    padding: 0 8px;
   }
 
   .logo {

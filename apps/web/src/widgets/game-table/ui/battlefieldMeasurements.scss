@@ -1,0 +1,20 @@
+@use 'sass:math';
+
+// Unitless reference measurements come from the 902 x 483 desktop battlefield
+// content area in Figma. Percentages are derived from them so the whole board
+// scales without hiding pixel-perfect values behind unexplained decimals.
+$battlefield-reference-width: 902;
+$battlefield-reference-height: 483;
+$duel-ground-cell-reference-width: 68.8226;
+$team-ground-cell-reference-width: 56.1946;
+$duel-control-point-reference-width: 84.5174;
+$team-control-point-reference-width: 67.65;
+
+// A regular flat-top hexagon has width / height = 2 / sqrt(3).
+$flat-top-hexagon-aspect-ratio: 1.1547;
+
+@function battlefield-width-percentage($reference-width) {
+  @return math.percentage(
+    math.div($reference-width, $battlefield-reference-width)
+  );
+}

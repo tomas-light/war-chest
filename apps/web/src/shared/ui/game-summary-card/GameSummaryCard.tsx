@@ -1,16 +1,7 @@
 import type { ReactNode } from 'react';
+import type { GameSummaryTeam } from './GameSummaryTeam';
+import { Team } from './Team';
 import classes from './GameSummaryCard.module.scss';
-
-export interface GameSummaryMember {
-  content: ReactNode;
-  id: string;
-}
-
-export interface GameSummaryTeam {
-  isWinner?: boolean;
-  members: readonly GameSummaryMember[];
-  name: string;
-}
 
 interface Props {
   action: ReactNode;
@@ -69,30 +60,5 @@ export function GameSummaryCard(props: Props) {
         <div className={classes.footer}>{action}</div>
       ) : null}
     </article>
-  );
-}
-
-interface TeamProps {
-  team: GameSummaryTeam;
-  winnerLabel: string | undefined;
-}
-
-function Team(props: TeamProps) {
-  const { team, winnerLabel } = props;
-
-  return (
-    <section className={classes.team} data-winner={team.isWinner === true}>
-      <div className={classes.teamHeader}>
-        <h3>{team.name}</h3>
-        {team.isWinner === true && winnerLabel !== undefined ? (
-          <span>{winnerLabel}</span>
-        ) : null}
-      </div>
-      <ul>
-        {team.members.map((member) => (
-          <li key={member.id}>{member.content}</li>
-        ))}
-      </ul>
-    </section>
   );
 }

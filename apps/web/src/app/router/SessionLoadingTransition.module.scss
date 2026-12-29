@@ -1,0 +1,50 @@
+.transition {
+  --session-header-height: 78px;
+
+  min-height: 100vh;
+}
+
+.pageEntering {
+  animation: page-fade-in 200ms ease-out both;
+}
+
+.pageEnteringWithHeader main {
+  animation: page-fade-in 200ms ease-out both;
+}
+
+@keyframes route-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  0%,
+  50% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes loading-fade-out {
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pageEntering,
+  .pageEnteringWithHeader main {
+    animation: none;
+  }
+}
+
+@media (width <= 680px) {
+  .transition {
+    --session-header-height: 127px;
+  }
+}

@@ -60,59 +60,6 @@
   }
 }
 
-.historySection {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  justify-content: space-between;
-
-  h2 {
-    margin-bottom: 0;
-  }
-}
-
-.publicHistorySection {
-  min-height: 396px;
-  padding: clamp(40px, 8vw, 80px);
-}
-
-.historyLink {
-  min-height: 42px;
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  padding: 0 16px;
-  border: 1px solid var(--wc-color-brass);
-  border-radius: 2px 10px;
-  background: var(--wc-color-brass);
-  color: var(--wc-color-ink);
-  font-weight: 800;
-  text-decoration: none;
-
-  &:hover {
-    background: var(--wc-color-brass-bright);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--wc-color-cyan);
-    outline-offset: 3px;
-  }
-}
-
-.state {
-  min-height: 320px;
-  display: grid;
-  gap: 14px;
-  place-items: center;
-  text-align: center;
-
-  h1,
-  p {
-    margin: 0;
-  }
-}
-
 .inlineForm {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -238,8 +185,7 @@
     align-items: flex-start;
   }
 
-  .publicHeader,
-  .publicHistorySection {
+  .publicHeader {
     padding: 32px 20px;
   }
 
@@ -247,20 +193,7 @@
     min-height: 325px;
   }
 
-  .publicHistorySection {
-    min-height: 318px;
-  }
-
   .inlineForm {
     grid-template-columns: 1fr;
-  }
-
-  .historySection {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .historyLink {
-    width: 100%;
   }
 }

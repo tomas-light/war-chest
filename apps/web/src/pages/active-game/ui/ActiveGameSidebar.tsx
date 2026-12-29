@@ -34,7 +34,7 @@ export function ActiveGameSidebar(props: Props) {
           <p>{getTurnDescription()}</p>
 
           <div className={classes.placeholderActions}>
-            {isSpectator || view.settings.format !== 'duel' ? null : (
+            {isSpectator ? null : (
               <PassTurnAction
                 gameId={gameId}
                 onPassed={onViewChanged}

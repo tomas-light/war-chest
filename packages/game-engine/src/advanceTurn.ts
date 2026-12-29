@@ -21,7 +21,8 @@ export function advanceTurn(input: Input): string | null {
   }
 
   const players = [...input.state.players].sort(
-    (first, second) => first.seat - second.seat
+    (first, second) =>
+      first.seat - second.seat || first.team.localeCompare(second.team)
   );
   const currentPlayerIndex = players.findIndex(
     (player) => player.id === input.playerId

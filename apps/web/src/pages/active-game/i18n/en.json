@@ -14,9 +14,10 @@
   "ActiveGamePage": {
     "cancelSelection": "Cancel selection",
     "cancelTurn": "Cancel turn",
-    "chooseDeployCell": "Choose a highlighted control point to deploy",
+    "chooseDeployCell": "Choose a highlighted cell to deploy",
     "chooseMoveUnit": "Choose a highlighted unit to move",
     "chooseMoveCell": "Choose a highlighted adjacent cell",
+    "chooseTacticMoveCell": "Choose a highlighted cell",
     "confirmTurn": "Confirm turn",
     "connecting": "Connecting to the game table…",
     "draftDeploy": "Deploy to cell {{cellId}}",

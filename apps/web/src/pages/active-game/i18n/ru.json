@@ -14,9 +14,10 @@
   "ActiveGamePage": {
     "cancelSelection": "Отменить выбор",
     "cancelTurn": "Отменить ход",
-    "chooseDeployCell": "Выберите подсвеченную точку для розыгрыша",
+    "chooseDeployCell": "Выберите подсвеченную клетку для розыгрыша",
     "chooseMoveUnit": "Выберите подсвеченного юнита для перемещения",
     "chooseMoveCell": "Выберите подсвеченную соседнюю клетку",
+    "chooseTacticMoveCell": "Выберите подсвеченную клетку",
     "confirmTurn": "Подтвердить ход",
     "connecting": "Подключаемся к игровому столу…",
     "draftDeploy": "Розыгрыш на клетку {{cellId}}",

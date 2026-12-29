@@ -13,11 +13,7 @@ export class PassTurnCommand implements DecidableCommand<PassTurnCommandData> {
   }
 
   decide(state: GameState, playerId: string): GameEventData[] {
-    if (
-      state.status !== 'active' ||
-      state.currentPlayerId !== playerId ||
-      state.settings.format !== 'duel'
-    ) {
+    if (state.status !== 'active' || state.currentPlayerId !== playerId) {
       return [];
     }
 
