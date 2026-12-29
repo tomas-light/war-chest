@@ -1,42 +1,30 @@
 .page {
   width: min(1440px, 100%);
-  padding: clamp(22px, 2vw, 26px);
+  height: calc(100dvh - var(--wc-game-header-height));
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
   margin: 0 auto;
+}
+
+.result > header {
+  padding: 12px 24px 0;
 }
 
 .selectionPage {
   width: min(1248px, 100%);
-  padding: 42px 24px;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-
-.stageLayout {
   display: grid;
   grid-template-columns: 80px minmax(0, 1fr);
   gap: 24px;
   align-items: start;
-}
-
-@media (width <= 900px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
+  padding: 42px 24px;
+  margin: 0 auto;
 }
 
 @media (width <= 620px) {
-  .page,
   .selectionPage {
-    padding: 18px 14px 32px;
-  }
-
-  .stageLayout {
     grid-template-columns: 68px minmax(0, 1fr);
     gap: 10px;
+    padding: 18px 14px 32px;
   }
 }

@@ -19,8 +19,15 @@
   justify-content: flex-end;
 }
 
-.rightTeam {
+.rightTeam,
+.rightTeam .identity {
   flex-direction: row-reverse;
+}
+
+.players {
+  min-width: 0;
+  display: flex;
+  gap: 8px;
 }
 
 .identity {
@@ -30,21 +37,10 @@
   align-items: center;
 }
 
-.rightIdentity {
-  flex-direction: row-reverse;
-}
-
 .name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.avatarAndInitiative {
-  position: relative;
-  width: 52px;
-  height: 52px;
-  flex: 0 0 52px;
 }
 
 .avatar.avatar {
@@ -52,15 +48,6 @@
   height: 52px;
 }
 
-.initiative.initiative {
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  width: 28px;
-  height: 28px;
-}
-
-.switchButton,
 .count,
 .separator {
   flex-shrink: 0;
@@ -89,37 +76,26 @@
     font-size: 14px;
   }
 
-  .avatarAndInitiative {
-    width: 42px;
-    height: 42px;
-    flex-basis: 42px;
-  }
-
   .avatar.avatar {
     width: 42px;
     height: 42px;
   }
-
-  .initiative.initiative {
-    width: 24px;
-    height: 24px;
-  }
 }
 
 @media (width <= 760px) {
-  .identity,
-  .switchButton {
+  .players {
     display: none;
   }
 
-  .score,
-  .team {
+  .score {
     gap: 4px;
   }
-}
 
-@media (width <= 360px) {
+  .team {
+    gap: 0;
+  }
+
   .ore.ore {
-    width: 32px;
+    width: clamp(28px, calc(50vw - 128px), 62px);
   }
 }

@@ -10,32 +10,48 @@ interface SectorGeometry {
   contentStyle: CSSProperties;
 }
 
-export const WHEEL_SIZE_PX = 270;
+const MAXIMUM_COIN_SIZE_PX = 92;
 
-export const WHEEL_RADIUS_PX = WHEEL_SIZE_PX / 2;
+const MINIMUM_COIN_SIZE_PX = 54;
 
-export const HUB_RADIUS_PX = 35;
+const HUB_INSET_PX = 8;
 
-const CONTENT_RADIUS_PX = 92;
+const ACTION_RING_WIDTH_PX = 100;
+
+const CONTENT_INSET_PX = 43;
 
 const LABEL_HALF_WIDTH_PX = 45;
 
 const HORIZONTAL_CONTENT_MARGIN_PX = 8;
 
+const THREE_SECTOR_LABEL_INSET_PX = 6;
+
 const SECTOR_SAMPLE_STEP_DEGREES = 3;
+
+export function getWheelDimensions(anchorWidth: number) {
+  const coinSize = Math.max(
+    MINIMUM_COIN_SIZE_PX,
+    Math.min(anchorWidth, MAXIMUM_COIN_SIZE_PX)
+  );
+  const hubDiameter = coinSize + 2 * HUB_INSET_PX;
+  const diameter = hubDiameter + 2 * ACTION_RING_WIDTH_PX;
+
+  return { coinSize, diameter, hubDiameter };
+}
 
 export function getSectorGeometry(
   index: number,
-  count: number
+  count: number,
+  wheelRadius: number
 ): SectorGeometry {
   const sectorAngle = 360 / count;
   const startAngle = getSectorCenterAngle(index, count) - sectorAngle / 2;
   const sampleCount = Math.ceil(sectorAngle / SECTOR_SAMPLE_STEP_DEGREES);
-  const points: WheelPoint[] = [{ x: WHEEL_RADIUS_PX, y: WHEEL_RADIUS_PX }];
+  const points: WheelPoint[] = [{ x: wheelRadius, y: wheelRadius }];
 
   for (let sampleIndex = 0; sampleIndex <= sampleCount; sampleIndex += 1) {
     const angle = startAngle + (sectorAngle * sampleIndex) / sampleCount;
-    points.push(getPoint(angle, WHEEL_RADIUS_PX));
+    points.push(getPoint(angle, wheelRadius));
   }
 
   const left = Math.min(...points.map((point) => point.x));
@@ -50,7 +66,7 @@ export function getSectorGeometry(
 
     return `${x.toFixed(4)}% ${y.toFixed(4)}%`;
   });
-  const contentPoint = getContentPoint(index, count);
+  const contentPoint = getContentPoint(index, count, wheelRadius);
 
   return {
     buttonStyle: {
@@ -67,15 +83,28 @@ export function getSectorGeometry(
   };
 }
 
-function getContentPoint(index: number, count: number): WheelPoint {
+function getContentPoint(
+  index: number,
+  count: number,
+  wheelRadius: number
+): WheelPoint {
+  const contentRadius = wheelRadius - CONTENT_INSET_PX;
   const angle = getSectorCenterAngle(index, count);
   const horizontalMagnitude = Math.abs(Math.cos((angle * Math.PI) / 180));
   const maximumRadius =
     horizontalMagnitude === 0
-      ? CONTENT_RADIUS_PX
-      : (WHEEL_RADIUS_PX - LABEL_HALF_WIDTH_PX - HORIZONTAL_CONTENT_MARGIN_PX) /
+      ? contentRadius
+      : (wheelRadius - LABEL_HALF_WIDTH_PX - HORIZONTAL_CONTENT_MARGIN_PX) /
         horizontalMagnitude;
-  const point = getPoint(angle, Math.min(CONTENT_RADIUS_PX, maximumRadius));
+  const point = getPoint(
+    angle,
+    wheelRadius,
+    Math.min(contentRadius, maximumRadius)
+  );
+
+  if (count === 3 && point.y < wheelRadius) {
+    point.x += Math.sign(wheelRadius - point.x) * THREE_SECTOR_LABEL_INSET_PX;
+  }
 
   return point;
 }
@@ -87,12 +116,16 @@ export function getSectorCenterAngle(index: number, count: number): number {
   return firstCenterAngle + index * sectorAngle;
 }
 
-export function getPoint(angle: number, radius: number): WheelPoint {
+export function getPoint(
+  angle: number,
+  wheelRadius: number,
+  radius = wheelRadius
+): WheelPoint {
   const radians = (angle * Math.PI) / 180;
 
   return {
-    x: WHEEL_RADIUS_PX + radius * Math.cos(radians),
-    y: WHEEL_RADIUS_PX + radius * Math.sin(radians),
+    x: wheelRadius + radius * Math.cos(radians),
+    y: wheelRadius + radius * Math.sin(radians),
   };
 }
 

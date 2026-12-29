@@ -2,30 +2,37 @@
 
 .boardSection {
   position: relative;
-  overflow: hidden;
-  border: 1px solid var(--wc-color-brass);
-  border-radius: 18px;
-  background: var(--wc-color-surface-raised);
+  aspect-ratio: 744 / 556;
 }
 
 .viewport {
-  overflow: hidden;
-  margin: 15px 31px;
+  position: absolute;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: clip;
+  inset: 0;
+  place-items: center;
+  touch-action: pan-y;
+}
+
+.boardSection[data-zoomed='true'] .viewport {
   touch-action: none;
 }
 
+// The Figma frames crop the same field around its centre at each breakpoint.
 .canvas {
   position: relative;
-  width: 100%;
+  width: calc(100% * 1024 / 744);
   aspect-ratio: #{measurements.$battlefield-reference-width} /
     #{measurements.$battlefield-reference-height};
-  background:
-    radial-gradient(circle at 50% 45%, rgb(21 217 237 / 4%), transparent 48%),
-    var(--wc-color-surface-raised);
   transform-origin: center;
   transition: transform 160ms ease-out;
 }
 
+.boardSection[data-format='team'] .canvas {
+  width: calc(100% * 1184 / 744);
+}
 
 .effects {
   position: absolute;
@@ -70,22 +77,40 @@
   }
 }
 
-@media (width <= 620px) {
+@media (width <= 960px) {
   .boardSection {
-    border-radius: 10px;
-  }
-
-  .viewport {
-    // Preserve the Figma field ratio and reserve a separate row for zoom controls
-    // so they cannot cover deploy or movement targets on narrow screens.
-    margin: 10px 11px 48px;
-    aspect-ratio: #{measurements.$battlefield-reference-width} /
-      #{measurements.$battlefield-reference-height};
+    aspect-ratio: 390 / 394;
   }
 
   .canvas {
-    height: 100%;
-    aspect-ratio: auto;
+    width: calc(100% * 722 / 390);
+  }
+
+  .boardSection[data-format='team'] {
+    aspect-ratio: 390 / 270;
+  }
+
+  .boardSection[data-format='team'] .canvas {
+    width: calc(100% * 608 / 390);
+  }
+}
+
+@media (width <= 620px) {
+  .controls {
+    right: 4px;
+    bottom: 0;
+    gap: 0;
+  }
+
+  .controls button {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+
+  .boardSection[data-zoomed='false'] .controls button:not(:last-child) {
+    display: none;
   }
 }
 

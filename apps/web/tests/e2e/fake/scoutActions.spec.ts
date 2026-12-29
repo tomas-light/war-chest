@@ -294,7 +294,7 @@ for (const format of ['duel', 'team'] as const) {
       await expect(
         actingPage.getByRole('img', { name: /^scout на клетке / })
       ).toHaveCount(0);
-      await showOwnHand(actingPage);
+      await expectOwnHand(actingPage);
 
       await actingPage
         .getByRole('button', {
@@ -374,20 +374,13 @@ async function openGame(page: Page, gameId: string): Promise<void> {
   await expect(
     page.getByRole('region', { name: 'Игровое поле' })
   ).toBeVisible();
-  await showOwnHand(page);
+  await expectOwnHand(page);
 }
 
-async function showOwnHand(page: Page): Promise<void> {
+async function expectOwnHand(page: Page): Promise<void> {
   const coin = page
     .getByRole('button', { name: /^(Жетон |Королевский жетон )/ })
     .first();
-
-  if (!(await coin.isVisible())) {
-    await page
-      .getByRole('button', { name: 'Показать другого игрока команды' })
-      .last()
-      .click();
-  }
 
   await expect(coin).toBeVisible();
 }

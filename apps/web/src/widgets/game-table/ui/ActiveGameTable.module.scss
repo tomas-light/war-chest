@@ -1,45 +1,143 @@
 .tableArea {
+  --wc-stack-border: rgb(115 83 29 / 74%);
+  --wc-side-width: 24.5%;
+  --wc-table-inset: clamp(12px, 1.67vw, 24px);
+  --wc-center-width: 51.67%;
+
+  position: relative;
+  width: min(1440px, 100%);
   min-width: 0;
+  height: calc(100dvh - var(--wc-game-header-height));
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+}
+
+.tableArea[data-format='duel'] {
+  --wc-side-width: 32%;
+}
+
+.scrollArea {
+  min-height: 0;
+  flex: 1;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.playArea {
+  min-height: 100%;
   display: grid;
-  gap: 18px;
+  grid-template-columns: 100%;
+  grid-template-rows: auto minmax(18px, 1fr) auto;
+  padding-block: var(--wc-table-inset);
 }
 
 .teamPanels {
+  z-index: 1;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 466px));
-  gap: 32px;
+  grid-template-columns: repeat(2, minmax(0, var(--wc-side-width)));
+  grid-template-rows: repeat(4, auto);
+  grid-column: 1;
   justify-content: space-between;
+  padding-inline: var(--wc-table-inset);
+  pointer-events: none;
 }
 
-.teamPanels[data-count='1'] {
-  grid-template-columns: 1fr;
+.teamPanels[data-position='top'] {
+  grid-row: 1;
 }
 
-.playerSlot {
-  min-width: 0;
+.teamPanels[data-position='bottom'] {
+  grid-row: 3;
+}
+
+@media (width > 960px) {
+  .tableArea[data-format='duel'] .teamPanels[data-position='bottom'] {
+    --wc-side-width: min(32%, 50% - 252px);
+  }
+}
+
+.board {
+  width: var(--wc-center-width);
+  min-width: min(400px, var(--wc-center-width));
+  max-width: calc((100dvh - var(--wc-game-header-height) - 275px) * 744 / 556);
+  grid-area: 1 / 1 / 4 / 2;
+  align-self: center;
+  margin: 0 auto 215px;
+}
+
+.dock {
+  position: absolute;
+  z-index: 2;
+  bottom: 30px;
+  left: 50%;
+  width: min(500px, 100%);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
+  justify-items: center;
+  transform: translateX(-50%);
+}
+
+.dock:has(> section) > [data-hand] {
+  display: none;
 }
 
 .emptyTable {
   min-height: 480px;
   display: grid;
-  border: 1px solid rgb(199 150 53 / 34%);
+  border: 1px solid var(--wc-color-border);
   border-radius: 4px 18px;
   background: var(--wc-color-surface-raised);
   color: var(--wc-color-text-muted);
   place-items: center;
 }
 
-@media (width <= 620px) {
+@media (width <= 960px) {
   .tableArea {
-    gap: 12px;
+    --wc-table-inset: 8px;
+  }
+
+  .playArea {
+    width: min(100%, 540px);
+    grid-template-rows: auto 1fr auto;
+    gap: 2px;
+    align-items: center;
+    padding: 6px 0 0;
+    margin-inline: auto;
+  }
+
+  .tableArea[data-format='team'] .playArea {
+    gap: 0;
   }
 
   .teamPanels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 6px;
+  }
+
+  .tableArea[data-format='duel'] .teamPanels {
     display: block;
   }
 
-  .playerSlot:not([data-mobile-visible='true']) {
-    display: none;
+  .board {
+    width: 100%;
+    max-width: max(390px, 100dvh - 458px);
+    grid-row: 2;
+    margin: 0;
+    justify-self: center;
+  }
+
+  .tableArea[data-format='team'] .board {
+    max-width: max(390px, (100dvh - 588px) * 390 / 270);
+  }
+
+  .dock {
+    position: static;
+    width: 100%;
+    gap: 14px;
+    padding: 9px 0 16px;
+    transform: none;
   }
 }

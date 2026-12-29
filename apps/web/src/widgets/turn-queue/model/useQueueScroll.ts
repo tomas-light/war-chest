@@ -1,11 +1,14 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
+  type KeyboardEvent,
   type TouchEvent,
   type UIEvent,
   type WheelEvent,
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 import type { QueueStep } from './getQueueSteps';
 import type { useTurnQueueHistory } from './useTurnQueueHistory';
@@ -17,6 +20,7 @@ interface Options {
     typeof useTurnQueueHistory
   >['fetchPreviousSteps'];
   hasPreviousSteps: boolean;
+  horizontal: boolean;
   historyItemsCount: number;
   isFetchingPreviousSteps: boolean;
   steps: readonly QueueStep[];
@@ -27,9 +31,12 @@ interface ScrollAvailability {
   up: boolean;
 }
 
-const QUEUE_AVATAR_SIZE_PX = 48;
-const QUEUE_STEP_GAP_PX = 14;
-const QUEUE_STEP_SIZE_PX = QUEUE_AVATAR_SIZE_PX + QUEUE_STEP_GAP_PX;
+const COMPACT_MEDIA = '(width <= 960px)';
+const NARROW_MEDIA = '(width < 372px)';
+const DRAFT = { avatar: 48, gap: 14 };
+const DESKTOP = { avatar: 43, gap: 10 };
+const MOBILE = { avatar: 36, gap: 8 };
+const NARROW = { avatar: 30, gap: 4 };
 
 export function useQueueScroll(options: Options) {
   const {
@@ -37,10 +44,20 @@ export function useQueueScroll(options: Options) {
     currentTurnKey,
     fetchPreviousSteps,
     hasPreviousSteps,
+    horizontal,
     historyItemsCount,
     isFetchingPreviousSteps,
     steps,
   } = options;
+
+  const dimensions = useSyncExternalStore(subscribeToWidth, getQueueDimensions);
+  const { avatar, gap } = horizontal ? dimensions : DRAFT;
+  const stepSize = avatar + gap;
+  const scrollPosition = horizontal ? 'scrollLeft' : 'scrollTop';
+  const scrollSize = horizontal ? 'scrollWidth' : 'scrollHeight';
+  const viewportSize = horizontal ? 'clientWidth' : 'clientHeight';
+  const touchPosition = horizontal ? 'clientX' : 'clientY';
+  const axis = horizontal ? 'left' : 'top';
 
   const [scrollAvailability, setScrollAvailability] =
     useState<ScrollAvailability>({ down: false, up: false });
@@ -50,17 +67,43 @@ export function useQueueScroll(options: Options) {
   const followCurrentRef = useRef(true);
   const followFrameRef = useRef<number | null>(null);
   const isLoadingPreviousRef = useRef(false);
-  const previousTouchYRef = useRef<number | null>(null);
+  const previousTouchPositionRef = useRef<number | null>(null);
 
   const virtualizer = useVirtualizer({
     count: steps.length,
-    estimateSize: () => QUEUE_AVATAR_SIZE_PX,
-    gap: QUEUE_STEP_GAP_PX,
+    estimateSize: () => avatar,
+    gap,
+    horizontal,
     getItemKey: (index) => steps[index]?.key ?? index,
     getScrollElement: () => stepsRef.current,
     overscan: 3,
   });
   const virtualItems = virtualizer.getVirtualItems();
+
+  const updateScrollAvailability = useCallback(() => {
+    const stepsElement = stepsRef.current;
+
+    if (stepsElement === null) {
+      return;
+    }
+
+    const maximumOffset = stepsElement[scrollSize] - stepsElement[viewportSize];
+    const nextAvailability = {
+      down: stepsElement[scrollPosition] < maximumOffset - 1,
+      up: stepsElement[scrollPosition] > 1,
+    };
+
+    setScrollAvailability((currentAvailability) => {
+      if (
+        currentAvailability.down === nextAvailability.down &&
+        currentAvailability.up === nextAvailability.up
+      ) {
+        return currentAvailability;
+      }
+
+      return nextAvailability;
+    });
+  }, [scrollPosition, scrollSize, viewportSize]);
 
   useLayoutEffect(() => {
     const stepsElement = stepsRef.current;
@@ -78,7 +121,12 @@ export function useQueueScroll(options: Options) {
     }
 
     return () => observer.disconnect();
-  }, [steps.length]);
+  }, [steps.length, updateScrollAvailability]);
+
+  useLayoutEffect(() => {
+    virtualizer.measure();
+    previousTurnKeyRef.current = null;
+  }, [virtualizer, stepSize]);
 
   useLayoutEffect(() => {
     const stepsElement = stepsRef.current;
@@ -118,16 +166,15 @@ export function useQueueScroll(options: Options) {
     const frame = requestAnimationFrame(() => {
       followFrameRef.current = null;
 
-      const targetScrollTop = Math.max(
+      const targetOffset = Math.max(
         0,
-        currentStepIndex * QUEUE_STEP_SIZE_PX -
-          (stepsElement.clientHeight - QUEUE_AVATAR_SIZE_PX) / 2
+        currentStepIndex * stepSize - (stepsElement[viewportSize] - avatar) / 2
       );
 
       if (shouldAnimate) {
-        stepsElement.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
+        stepsElement.scrollTo({ [axis]: targetOffset, behavior: 'smooth' });
       } else {
-        stepsElement.scrollTo({ top: targetScrollTop, behavior: 'auto' });
+        stepsElement.scrollTo({ [axis]: targetOffset, behavior: 'auto' });
       }
     });
     followFrameRef.current = frame;
@@ -139,11 +186,20 @@ export function useQueueScroll(options: Options) {
         followFrameRef.current = null;
       }
     };
-  }, [currentStepIndex, currentTurnKey, historyItemsCount]);
+  }, [
+    avatar,
+    axis,
+    currentStepIndex,
+    currentTurnKey,
+    historyItemsCount,
+    stepSize,
+    viewportSize,
+  ]);
 
   return {
     canScrollDown: scrollAvailability.down,
     canScrollUp: scrollAvailability.up || hasPreviousSteps,
+    handleKeyDown,
     handleScroll,
     handleScrollUp,
     handleTouchMove,
@@ -167,7 +223,7 @@ export function useQueueScroll(options: Options) {
     }
 
     isLoadingPreviousRef.current = true;
-    const previousScrollHeight = stepsRef.current?.scrollHeight ?? 0;
+    const previousSize = stepsRef.current?.[scrollSize] ?? 0;
 
     try {
       await fetchPreviousSteps();
@@ -175,8 +231,8 @@ export function useQueueScroll(options: Options) {
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() => {
           if (stepsRef.current !== null) {
-            stepsRef.current.scrollTop +=
-              stepsRef.current.scrollHeight - previousScrollHeight;
+            stepsRef.current[scrollPosition] +=
+              stepsRef.current[scrollSize] - previousSize;
             updateScrollAvailability();
           }
 
@@ -192,41 +248,83 @@ export function useQueueScroll(options: Options) {
     updateScrollAvailability();
 
     // Following a turn must not interrupt its own animation or fetch older pages.
-    if (event.currentTarget.scrollTop <= 8 && !followCurrentRef.current) {
+    if (event.currentTarget[scrollPosition] <= 8 && !followCurrentRef.current) {
       void loadPreviousSteps();
+    }
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    const { key, target } = event;
+
+    if (horizontal && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+      event.preventDefault();
+
+      if (target instanceof HTMLButtonElement) {
+        const item = target.closest('[role="listitem"]');
+        const adjacent =
+          key === 'ArrowLeft'
+            ? item?.previousElementSibling
+            : item?.nextElementSibling;
+        const button = adjacent?.querySelector('button');
+
+        if (button) {
+          stopFollowingCurrent();
+          button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          button.focus({ preventScroll: true });
+          return;
+        }
+      }
+
+      if (key === 'ArrowLeft') {
+        handleTopOrnamentClick();
+      } else {
+        handleBottomOrnamentClick();
+      }
+      return;
+    }
+
+    if (['ArrowUp', 'PageUp', 'Home'].includes(key)) {
+      stopFollowingCurrent();
+      handleScrollUp();
+    } else if (['ArrowDown', 'PageDown', 'End'].includes(key)) {
+      stopFollowingCurrent();
     }
   }
 
   function handleWheel(event: WheelEvent<HTMLDivElement>): void {
     stopFollowingCurrent();
 
-    if (event.deltaY < 0) {
+    if (horizontal && event.deltaX === 0) {
+      event.currentTarget.scrollLeft += event.deltaY;
+    }
+
+    if (event.deltaY < 0 || (horizontal && event.deltaX < 0)) {
       handleScrollUp();
     }
   }
 
   function handleTouchStart(event: TouchEvent<HTMLDivElement>): void {
     const touch = event.touches.item(0);
-    previousTouchYRef.current = touch?.clientY ?? null;
+    previousTouchPositionRef.current = touch?.[touchPosition] ?? null;
     stopFollowingCurrent();
   }
 
   function handleTouchMove(event: TouchEvent<HTMLDivElement>): void {
     const touch = event.touches.item(0);
-    const previousTouchY = previousTouchYRef.current;
-    previousTouchYRef.current = touch?.clientY ?? null;
+    const previousTouchPosition = previousTouchPositionRef.current;
+    previousTouchPositionRef.current = touch?.[touchPosition] ?? null;
 
     if (
       touch !== null &&
-      previousTouchY !== null &&
-      touch.clientY > previousTouchY
+      previousTouchPosition !== null &&
+      touch[touchPosition] > previousTouchPosition
     ) {
       handleScrollUp();
     }
   }
 
   function handleScrollUp(): void {
-    if (stepsRef.current !== null && stepsRef.current.scrollTop <= 8) {
+    if (stepsRef.current !== null && stepsRef.current[scrollPosition] <= 8) {
       stopFollowingCurrent();
       void loadPreviousSteps();
     }
@@ -237,8 +335,8 @@ export function useQueueScroll(options: Options) {
 
     const stepsElement = stepsRef.current;
 
-    if (stepsElement !== null && stepsElement.scrollTop > 8) {
-      stepsElement.scrollBy({ top: -QUEUE_STEP_SIZE_PX });
+    if (stepsElement !== null && stepsElement[scrollPosition] > 8) {
+      stepsElement.scrollBy({ [axis]: -stepSize });
       return;
     }
 
@@ -247,7 +345,7 @@ export function useQueueScroll(options: Options) {
 
   function handleBottomOrnamentClick(): void {
     stopFollowingCurrent();
-    stepsRef.current?.scrollBy({ top: QUEUE_STEP_SIZE_PX });
+    stepsRef.current?.scrollBy({ [axis]: stepSize });
   }
 
   function stopFollowingCurrent(): void {
@@ -261,33 +359,35 @@ export function useQueueScroll(options: Options) {
     const stepsElement = stepsRef.current;
 
     if (stepsElement !== null) {
-      stepsElement.scrollTo({ top: stepsElement.scrollTop, behavior: 'auto' });
+      stepsElement.scrollTo({
+        [axis]: stepsElement[scrollPosition],
+        behavior: 'auto',
+      });
     }
   }
+}
 
-  function updateScrollAvailability(): void {
-    const stepsElement = stepsRef.current;
-
-    if (stepsElement === null) {
-      return;
-    }
-
-    const maximumScrollTop =
-      stepsElement.scrollHeight - stepsElement.clientHeight;
-    const nextAvailability = {
-      down: stepsElement.scrollTop < maximumScrollTop - 1,
-      up: stepsElement.scrollTop > 1,
-    };
-
-    setScrollAvailability((currentAvailability) => {
-      if (
-        currentAvailability.down === nextAvailability.down &&
-        currentAvailability.up === nextAvailability.up
-      ) {
-        return currentAvailability;
-      }
-
-      return nextAvailability;
-    });
+function getQueueDimensions() {
+  if (window.matchMedia(NARROW_MEDIA).matches) {
+    return NARROW;
   }
+
+  return window.matchMedia(COMPACT_MEDIA).matches ? MOBILE : DESKTOP;
+}
+
+function subscribeToWidth(onChange: () => void): () => void {
+  const queries = [
+    window.matchMedia(NARROW_MEDIA),
+    window.matchMedia(COMPACT_MEDIA),
+  ];
+
+  for (const query of queries) {
+    query.addEventListener('change', onChange);
+  }
+
+  return () => {
+    for (const query of queries) {
+      query.removeEventListener('change', onChange);
+    }
+  };
 }

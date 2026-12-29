@@ -5,7 +5,6 @@
     "playerBottom": "Игрок снизу",
     "playerTop": "Игрок сверху",
     "preparing": "Подготавливаем игровое поле…",
-    "showTeammate": "Показать другого игрока команды",
     "tableArea": "Игровое поле",
     "you": "Вы"
   },
@@ -30,20 +29,17 @@
     "disconnected": "Соединение потеряно",
     "discard": "Сброс",
     "eliminated": "Устранены",
-    "empty": "Место свободно",
     "hand": "Рука · {{count}}",
     "initiative": "Владелец инициативы",
     "left": "Покинул игру",
-    "noPlayer": "Нет игрока",
-    "openRoyalCoin": "Открытый королевский жетон",
     "openUnitCoin": "Открытый жетон {{unitId}}",
+    "openRoyalCoin": "Открытый королевский жетон",
     "playerFallback": "Игрок {{playerId}}",
     "royalCoin": "Королевский жетон {{number}}",
     "recruitUnit": "Нанять: {{unitId}}",
     "supply": "Снабжение",
     "unitCoin": "Жетон {{unitId}} {{number}}",
     "unitCount": "{{count}} из {{total}}",
-    "unknownOpenCoin": "Открытый жетон",
     "whiteTeam": "Белая команда"
   }
 }

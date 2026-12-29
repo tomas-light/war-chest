@@ -12,10 +12,7 @@ import {
   getPoint,
   getSectorCenterAngle,
   getSectorGeometry,
-  HUB_RADIUS_PX,
   isIconFirst,
-  WHEEL_RADIUS_PX,
-  WHEEL_SIZE_PX,
 } from '../model/gameWheelGeometry';
 import { getManeuverWheelActions } from '../model/getManeuverWheelActions';
 import { useGameActionWheel } from '../model/useGameActionWheel';
@@ -69,6 +66,13 @@ export function GameActionsContent(props: Props) {
       onClose,
     });
 
+  const { coinSize, diameter, hubDiameter } = position;
+  const wheelRadius = diameter / 2;
+  const errorPlacement =
+    position.top + diameter + ERROR_MIN_SPACE_PX > window.innerHeight
+      ? 'above'
+      : 'below';
+
   const visibleActions = isManeuverWheel
     ? getManeuverWheelActions(
         coin,
@@ -102,16 +106,21 @@ export function GameActionsContent(props: Props) {
       className={classes.wheel}
       data-count={visibleActions.length}
       data-wheel={isManeuverWheel ? 'maneuver' : 'coin'}
-      data-error-placement={
-        position.top + WHEEL_SIZE_PX + ERROR_MIN_SPACE_PX > window.innerHeight
-          ? 'above'
-          : 'below'
-      }
+      data-error-placement={errorPlacement}
       ref={wheelRef}
-      style={{ left: position.left, top: position.top }}
+      style={{
+        height: diameter,
+        left: position.left,
+        top: position.top,
+        width: diameter,
+      }}
     >
       {visibleActions.map((action, index) => {
-        const geometry = getSectorGeometry(index, visibleActions.length);
+        const geometry = getSectorGeometry(
+          index,
+          visibleActions.length,
+          wheelRadius
+        );
 
         return (
           <button
@@ -145,15 +154,15 @@ export function GameActionsContent(props: Props) {
       <svg
         aria-hidden="true"
         className={classes.dividers}
-        viewBox={`0 0 ${WHEEL_SIZE_PX} ${WHEEL_SIZE_PX}`}
+        viewBox={`0 0 ${diameter} ${diameter}`}
       >
         {visibleActions.map((action, index) => {
           const sectorAngle = 360 / visibleActions.length;
           const boundaryAngle =
             getSectorCenterAngle(index, visibleActions.length) -
             sectorAngle / 2;
-          const inner = getPoint(boundaryAngle, HUB_RADIUS_PX);
-          const outer = getPoint(boundaryAngle, WHEEL_RADIUS_PX);
+          const inner = getPoint(boundaryAngle, wheelRadius, hubDiameter / 2);
+          const outer = getPoint(boundaryAngle, wheelRadius);
 
           return (
             <line
@@ -172,9 +181,15 @@ export function GameActionsContent(props: Props) {
         className={classes.selectedCoin}
         data-hub
         onClick={handleHubClick}
+        style={{ height: hubDiameter, width: hubDiameter }}
         type="button"
       >
-        {renderCoin()}
+        <span
+          className={classes.coin}
+          style={{ height: coinSize, width: coinSize }}
+        >
+          {renderCoin()}
+        </span>
       </button>
 
       {actionError && (

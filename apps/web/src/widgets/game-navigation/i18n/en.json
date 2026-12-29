@@ -2,10 +2,8 @@
   "GameHeaderScore": {
     "black": "Black team",
     "controlledPoints": "{{team}}: controlled points — {{count}}",
-    "initiative": "Initiative",
     "playerFallback": "Player {{seat}}",
     "score": "Controlled points",
-    "switchPlayer": "Show another player: {{team}}",
     "white": "White team"
   },
   "GameHeader": {

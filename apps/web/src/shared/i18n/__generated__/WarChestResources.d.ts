@@ -602,10 +602,8 @@ export interface WarChestResources {
     GameHeaderScore: {
       black: '';
       controlledPoints: '{{count}} {{team}}';
-      initiative: '';
       playerFallback: '{{seat}}';
       score: '';
-      switchPlayer: '{{team}}';
       white: '';
     };
   };
@@ -634,7 +632,6 @@ export interface WarChestResources {
       playerBottom: '';
       playerTop: '';
       preparing: '';
-      showTeammate: '';
       tableArea: '';
       you: '';
     };
@@ -659,11 +656,9 @@ export interface WarChestResources {
       discard: '';
       disconnected: '';
       eliminated: '';
-      empty: '';
       hand: '{{count}}';
       initiative: '';
       left: '';
-      noPlayer: '';
       openRoyalCoin: '';
       openUnitCoin: '{{unitId}}';
       playerFallback: '{{playerId}}';
@@ -672,7 +667,6 @@ export interface WarChestResources {
       supply: '';
       unitCoin: '{{number}} {{unitId}}';
       unitCount: '{{count}} {{total}}';
-      unknownOpenCoin: '';
       whiteTeam: '';
     };
   };
@@ -696,6 +690,7 @@ export interface WarChestResources {
       paused: '';
       play: '';
       progress: '{{from}} {{to}}';
+      result: '';
       retry: '';
       returnToLive: '';
       turn: '{{turnNumber}}';
@@ -732,6 +727,7 @@ export interface WarChestResources {
       loadPrevious: '';
       playerFallback: '{{playerId}}';
       scrollDown: '';
+      scrollRight: '';
       summary: {
         current: {
           ban: '{{playerName}}';
@@ -1233,10 +1229,8 @@ export interface WarChestTranslationParameters {
     count: unknown;
     team: unknown;
   };
-  'widgets/game-navigation.GameHeaderScore.initiative': null;
   'widgets/game-navigation.GameHeaderScore.playerFallback': { seat: unknown };
   'widgets/game-navigation.GameHeaderScore.score': null;
-  'widgets/game-navigation.GameHeaderScore.switchPlayer': { team: unknown };
   'widgets/game-navigation.GameHeaderScore.white': null;
   'widgets/game-positions.PlayerPosition.available': null;
   'widgets/game-positions.PlayerPosition.blackTeam': null;
@@ -1255,7 +1249,6 @@ export interface WarChestTranslationParameters {
   'widgets/game-table.ActiveGameTable.playerBottom': null;
   'widgets/game-table.ActiveGameTable.playerTop': null;
   'widgets/game-table.ActiveGameTable.preparing': null;
-  'widgets/game-table.ActiveGameTable.showTeammate': null;
   'widgets/game-table.ActiveGameTable.tableArea': null;
   'widgets/game-table.ActiveGameTable.you': null;
   'widgets/game-table.BattlefieldBoard.cell': { cellId: unknown };
@@ -1282,11 +1275,9 @@ export interface WarChestTranslationParameters {
   'widgets/game-table.PlayerPanel.discard': null;
   'widgets/game-table.PlayerPanel.disconnected': null;
   'widgets/game-table.PlayerPanel.eliminated': null;
-  'widgets/game-table.PlayerPanel.empty': null;
   'widgets/game-table.PlayerPanel.hand': { count: unknown };
   'widgets/game-table.PlayerPanel.initiative': null;
   'widgets/game-table.PlayerPanel.left': null;
-  'widgets/game-table.PlayerPanel.noPlayer': null;
   'widgets/game-table.PlayerPanel.openRoyalCoin': null;
   'widgets/game-table.PlayerPanel.openUnitCoin': { unitId: unknown };
   'widgets/game-table.PlayerPanel.playerFallback': { playerId: unknown };
@@ -1301,7 +1292,6 @@ export interface WarChestTranslationParameters {
     count: unknown;
     total: unknown;
   };
-  'widgets/game-table.PlayerPanel.unknownOpenCoin': null;
   'widgets/game-table.PlayerPanel.whiteTeam': null;
   'widgets/session-navigation.SessionNavigation.devTools': null;
   'widgets/session-navigation.SessionNavigation.lobby': null;
@@ -1320,6 +1310,7 @@ export interface WarChestTranslationParameters {
     from: unknown;
     to: unknown;
   };
+  'widgets/turn-queue.CurrentTurnAnchor.result': null;
   'widgets/turn-queue.CurrentTurnAnchor.retry': null;
   'widgets/turn-queue.CurrentTurnAnchor.returnToLive': null;
   'widgets/turn-queue.CurrentTurnAnchor.turn': { turnNumber: unknown };
@@ -1355,6 +1346,7 @@ export interface WarChestTranslationParameters {
   'widgets/turn-queue.TurnQueue.loadPrevious': null;
   'widgets/turn-queue.TurnQueue.playerFallback': { playerId: unknown };
   'widgets/turn-queue.TurnQueue.scrollDown': null;
+  'widgets/turn-queue.TurnQueue.scrollRight': null;
   'widgets/turn-queue.TurnQueue.summary.current.ban': { playerName: unknown };
   'widgets/turn-queue.TurnQueue.summary.current.deploy': {
     playerName: unknown;

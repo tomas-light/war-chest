@@ -1,5 +1,6 @@
 {
   "CurrentTurnAnchor": {
+    "result": "Result",
     "now": "NOW",
     "play": "Replay history to the current turn",
     "pause": "Pause replay",
@@ -41,6 +42,7 @@
   "TurnQueue": {
     "label": "Turn queue",
     "loadPrevious": "Load previous turns",
+    "scrollRight": "Scroll turn queue right",
     "scrollDown": "Scroll turn queue down",
     "playerFallback": "Player {{playerId}}",
     "summary": {

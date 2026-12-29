@@ -47,7 +47,8 @@ export function TurnQueue(props: Props) {
   // Load unit names with the rail so opening a card never suspends its focused avatar.
   useTranslation('entities/game-assets', { keyPrefix: 'units' });
 
-  const summaryController = useQueueSummary();
+  const horizontal = view.status === 'active' || view.status === 'finished';
+  const summaryController = useQueueSummary(horizontal);
 
   const {
     closeHoveredSummary,
@@ -74,10 +75,6 @@ export function TurnQueue(props: Props) {
   });
   const isHistorical =
     history !== undefined && history.sequence !== view.lastEventSequence;
-  const showNow =
-    isHistorical ||
-    history?.status === 'loading' ||
-    history?.status === 'error';
   const selectedStepIndex = steps.findIndex(
     (step) => isHistorical && step.sequence === history?.sequence
   );
@@ -97,6 +94,7 @@ export function TurnQueue(props: Props) {
     canScrollDown,
     canScrollUp,
     handleBottomOrnamentClick,
+    handleKeyDown,
     handleScroll,
     handleScrollUp,
     handleTouchMove,
@@ -113,6 +111,7 @@ export function TurnQueue(props: Props) {
     fetchPreviousSteps,
     hasPreviousSteps,
     historyItemsCount,
+    horizontal,
     isFetchingPreviousSteps,
     steps,
   });
@@ -126,6 +125,7 @@ export function TurnQueue(props: Props) {
     handlePointerUp,
     isDragging,
   } = useQueueDrag({
+    horizontal,
     onDragStart: closeSummary,
     onInteractionStart: stopFollowingCurrent,
     onScrollUp: handleScrollUp,
@@ -139,7 +139,16 @@ export function TurnQueue(props: Props) {
     ? QUEUE_SCROLL_CAN_SCROLL_DOWN
     : QUEUE_SCROLL_BOUNDARY_DOWN;
 
-  if (steps.length === 0) {
+  const size = virtualizer.getTotalSize();
+  const contentSize = horizontal ? { width: size } : { height: size };
+  const nextLabel = horizontal ? t('scrollRight') : t('scrollDown');
+  const currentPlayerId =
+    view.currentPlayerId ??
+    steps.at(-1)?.playerId ??
+    view.players.at(0)?.id ??
+    '';
+
+  if (!horizontal && steps.length === 0) {
     return null;
   }
 
@@ -147,7 +156,7 @@ export function TurnQueue(props: Props) {
     <>
       <aside
         aria-label={t('label')}
-        className={clsx(classes.queue, { [classes.withCurrent]: showNow })}
+        className={clsx(classes.queue, { [classes.horizontal]: horizontal })}
       >
         <button
           aria-label={t('loadPrevious')}
@@ -164,24 +173,7 @@ export function TurnQueue(props: Props) {
           className={clsx(classes.steps, { [classes.dragging]: isDragging })}
           onClickCapture={handleClickCapture}
           onDragStart={(event) => event.preventDefault()}
-          onKeyDown={(event) => {
-            if (
-              [
-                'ArrowUp',
-                'ArrowDown',
-                'PageUp',
-                'PageDown',
-                'Home',
-                'End',
-              ].includes(event.key)
-            ) {
-              stopFollowingCurrent();
-            }
-
-            if (['ArrowUp', 'PageUp', 'Home'].includes(event.key)) {
-              handleScrollUp();
-            }
-          }}
+          onKeyDown={handleKeyDown}
           onLostPointerCapture={handleLostPointerCapture}
           onPointerCancel={handlePointerCancel}
           onPointerDown={handlePointerDown}
@@ -195,10 +187,14 @@ export function TurnQueue(props: Props) {
           role="list"
           tabIndex={0}
         >
-          <div
-            className={classes.stepsContent}
-            style={{ height: virtualizer.getTotalSize() }}
-          >
+          {horizontal && steps.length < 4 && (
+            <div className={classes.emptySlots} aria-hidden="true">
+              {Array.from({ length: 4 - steps.length }, (_, index) => (
+                <span key={index} />
+              ))}
+            </div>
+          )}
+          <div className={classes.stepsContent} style={contentSize}>
             {virtualItems.map((virtualItem) => {
               const index = virtualItem.index;
               const step = steps[index];
@@ -223,7 +219,8 @@ export function TurnQueue(props: Props) {
                   step={step}
                   summary={getSummary(step, profile.displayName)}
                   summaryController={summaryController}
-                  top={virtualItem.start}
+                  horizontal={horizontal}
+                  offset={virtualItem.start}
                 />
               );
             })}
@@ -231,7 +228,7 @@ export function TurnQueue(props: Props) {
         </div>
 
         <button
-          aria-label={t('scrollDown')}
+          aria-label={nextLabel}
           className={classes.ornament}
           data-edge="bottom"
           disabled={!canScrollDown}
@@ -241,21 +238,20 @@ export function TurnQueue(props: Props) {
           <img alt="" src={bottomOrnament} />
         </button>
 
-        {showNow && history !== undefined ? (
+        {horizontal && (
           <CurrentTurnAnchor
-            error={history.error}
-            onPause={history.onPause}
-            onPlay={history.onPlay}
-            onReturnToLive={history.onReturnToLive}
-            onRetry={history.onRetry}
-            profile={getProfile(
-              view.currentPlayerId ?? steps.at(-1)?.playerId ?? ''
-            )}
-            status={history.status}
+            error={history?.error}
+            finished={view.status === 'finished'}
+            onPause={history?.onPause}
+            onPlay={history?.onPlay}
+            onReturnToLive={history?.onReturnToLive}
+            onRetry={history?.onRetry}
+            profile={getProfile(currentPlayerId)}
+            status={history?.status ?? 'idle'}
             turnNumber={currentTurnNumber}
-            viewedTurnNumber={history.moveNumber}
+            viewedTurnNumber={history?.moveNumber ?? currentTurnNumber}
           />
-        ) : null}
+        )}
       </aside>
 
       {openSummary !== null && summaryPosition !== null

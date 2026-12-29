@@ -1,6 +1,6 @@
 import type { GameCoin } from '@war-chest/game-engine';
-import { GameTokenBack } from '#/entities/game-assets';
 import { useTranslation } from '#/shared/i18n/useTranslation';
+import { WarChestLogo } from '#/shared/ui/war-chest-logo';
 import emptyHandSlot from '../assets/emptyHandSlot.png';
 import type { HandCoinClickInput } from './../model/HandCoinClickInput';
 import { CoinToken } from './CoinToken';
@@ -47,7 +47,7 @@ export function HandSlot(props: Props) {
   }
 
   if (!isPrivate && index < visibleCount) {
-    return <GameTokenBack />;
+    return <WarChestLogo />;
   }
 
   return <img alt="" className={classes.emptyHandSlot} src={emptyHandSlot} />;

@@ -25,7 +25,7 @@ interface SummaryPosition {
 const SUMMARY_GAP_PX = 8;
 const VIEWPORT_MARGIN_PX = 14;
 
-export function useQueueSummary() {
+export function useQueueSummary(horizontal: boolean) {
   const summaryId = useId();
   const summaryRef = useRef<HTMLDivElement>(null);
   const openSummaryRef = useRef<OpenSummary | null>(null);
@@ -65,6 +65,38 @@ export function useQueueSummary() {
         preferredWidth = 272;
       }
 
+      if (horizontal) {
+        const bounds = queueBounds ?? anchorBounds;
+        const above = bounds.top - SUMMARY_GAP_PX - VIEWPORT_MARGIN_PX;
+        const below =
+          window.innerHeight -
+          bounds.bottom -
+          SUMMARY_GAP_PX -
+          VIEWPORT_MARGIN_PX;
+        const width = Math.min(
+          preferredWidth,
+          window.innerWidth - VIEWPORT_MARGIN_PX * 2
+        );
+        const centeredLeft =
+          anchorBounds.left + (anchorBounds.width - width) / 2;
+        const rightLimit = window.innerWidth - width - VIEWPORT_MARGIN_PX;
+        const top =
+          above >= below
+            ? VIEWPORT_MARGIN_PX + Math.max(0, above - height)
+            : bounds.bottom + SUMMARY_GAP_PX;
+
+        setSummaryPosition({
+          left: Math.max(
+            VIEWPORT_MARGIN_PX,
+            Math.min(centeredLeft, rightLimit)
+          ),
+          maxWidth: width,
+          maxHeight: Math.max(0, above, below),
+          top,
+        });
+        return;
+      }
+
       setSummaryPosition({
         left,
         maxHeight,
@@ -99,7 +131,7 @@ export function useQueueSummary() {
       window.removeEventListener('resize', updateSummaryPosition);
       window.removeEventListener('scroll', updateSummaryPosition, true);
     };
-  }, [openSummary, hasSummaryPosition]);
+  }, [horizontal, openSummary, hasSummaryPosition]);
 
   useEffect(() => {
     if (openSummary === null) {

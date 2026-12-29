@@ -236,6 +236,10 @@ export function TeamWhitePlayer() {
   return <TableStory format="team" userId="player-one" />;
 }
 
+export function TeamDisconnectedOpponent() {
+  return <TableStory disconnectedOpponent format="team" userId="player-one" />;
+}
+
 export function DuelQueueHistory() {
   const players = createPlayers('duel');
   const view = createViewFor(createState('duel', players), {
@@ -269,7 +273,7 @@ export function DuelQueueDelayedHistory() {
 }
 
 export function DuelQueueRollingHistory() {
-  return <TurnAdvanceStory initialHistoryCount={2} rollingHistory />;
+  return <TurnAdvanceStory initialHistoryCount={4} rollingHistory />;
 }
 
 interface TurnAdvanceStoryProps {
@@ -474,6 +478,7 @@ export function DuelQueueConsecutiveTurns() {
 
 interface TableStoryProps {
   blockedMovement?: boolean;
+  disconnectedOpponent?: boolean;
   format: GameFormat;
   royalFirst?: boolean;
   maneuverUnitId?: UnitId;
@@ -484,6 +489,7 @@ interface TableStoryProps {
 function TableStory(props: TableStoryProps) {
   const {
     blockedMovement = false,
+    disconnectedOpponent = false,
     format,
     maneuverUnitId,
     royalFirst = false,
@@ -492,6 +498,14 @@ function TableStory(props: TableStoryProps) {
   } = props;
   const players = createPlayers(format);
   const state = createState(format, players);
+
+  if (disconnectedOpponent) {
+    const opponent = players.find((player) => player.id === 'player-two');
+
+    if (opponent !== undefined) {
+      opponent.presence = 'disconnected';
+    }
+  }
 
   if (maneuverUnitId !== undefined && state.battlefield !== null) {
     const resources = state.battlefield.playerResources.find(
@@ -664,7 +678,7 @@ function createProfiles(
   players: readonly GamePlayer[]
 ): readonly LobbyGamePlayer[] {
   return players.map((player, index) => ({
-    avatarVersion: `preset:${index + 1}`,
+    avatarVersion: `preset:${['mintWink', 'pinkSmile', 'butterJoy', 'lavenderSleepy'][index]}`,
     displayName: ['Марина', 'Алексей', 'Ирина', 'Дмитрий'][index] ?? player.id,
     id: player.id,
     seat: player.seat,

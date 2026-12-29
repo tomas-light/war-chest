@@ -5,7 +5,6 @@
     "playerBottom": "Bottom player",
     "playerTop": "Top player",
     "preparing": "Preparing the battlefield…",
-    "showTeammate": "Show the other team player",
     "tableArea": "Game board",
     "you": "You"
   },
@@ -30,20 +29,17 @@
     "disconnected": "Connection lost",
     "discard": "Discard",
     "eliminated": "Eliminated",
-    "empty": "Seat available",
     "hand": "Hand · {{count}}",
     "initiative": "Initiative owner",
     "left": "Left the game",
-    "noPlayer": "No player",
-    "openRoyalCoin": "Face-up royal coin",
     "openUnitCoin": "Face-up {{unitId}} coin",
+    "openRoyalCoin": "Face-up royal coin",
     "playerFallback": "Player {{playerId}}",
     "royalCoin": "Royal coin {{number}}",
     "recruitUnit": "Recruit: {{unitId}}",
     "supply": "Supply",
     "unitCoin": "{{unitId}} coin {{number}}",
     "unitCount": "{{count}} of {{total}}",
-    "unknownOpenCoin": "Face-up coin",
     "whiteTeam": "White team"
   }
 }

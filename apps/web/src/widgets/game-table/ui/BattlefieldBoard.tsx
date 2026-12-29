@@ -54,7 +54,11 @@ export function BattlefieldBoard(props: Props) {
   const layout = getBattlefieldLayout(format);
 
   return (
-    <section className={classes.boardSection}>
+    <section
+      className={classes.boardSection}
+      data-format={format}
+      data-zoomed={canZoomOut}
+    >
       <div
         className={classes.viewport}
         onPointerCancel={handlePointerEnd}

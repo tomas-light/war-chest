@@ -1,15 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { WHEEL_SIZE_PX } from './gameWheelGeometry';
+import { getWheelDimensions } from './gameWheelGeometry';
 
 interface Options {
   anchorElement: HTMLElement;
   initialWheel: 'coin' | 'maneuver';
   onClose(this: void): void;
-}
-
-interface WheelPosition {
-  left: number;
-  top: number;
 }
 
 const VIEWPORT_MARGIN_PX = 12;
@@ -22,7 +17,7 @@ export function useGameActionWheel(options: Options) {
   const [isManeuverWheel, setManeuverWheel] = useState(
     initialWheel === 'maneuver'
   );
-  const [position, setPosition] = useState<WheelPosition>(() =>
+  const [position, setPosition] = useState(() =>
     getWheelPosition(anchorElement)
   );
 
@@ -99,16 +94,18 @@ export function useGameActionWheel(options: Options) {
   return { isManeuverWheel, position, setManeuverWheel, wheelRef };
 }
 
-function getWheelPosition(anchorElement: HTMLElement): WheelPosition {
+function getWheelPosition(anchorElement: HTMLElement) {
   const anchorRect = anchorElement.getBoundingClientRect();
-  const preferredLeft =
-    anchorRect.left + anchorRect.width / 2 - WHEEL_SIZE_PX / 2;
-  const preferredTop =
-    anchorRect.top + anchorRect.height / 2 - WHEEL_SIZE_PX / 2;
-  const maximumLeft = window.innerWidth - WHEEL_SIZE_PX - VIEWPORT_MARGIN_PX;
-  const maximumTop = window.innerHeight - WHEEL_SIZE_PX - VIEWPORT_MARGIN_PX;
+  const dimensions = getWheelDimensions(anchorRect.width);
+  const { diameter } = dimensions;
+
+  const preferredLeft = anchorRect.left + anchorRect.width / 2 - diameter / 2;
+  const preferredTop = anchorRect.top + anchorRect.height / 2 - diameter / 2;
+  const maximumLeft = window.innerWidth - diameter - VIEWPORT_MARGIN_PX;
+  const maximumTop = window.innerHeight - diameter - VIEWPORT_MARGIN_PX;
 
   return {
+    ...dimensions,
     left: Math.max(VIEWPORT_MARGIN_PX, Math.min(preferredLeft, maximumLeft)),
     top: Math.max(VIEWPORT_MARGIN_PX, Math.min(preferredTop, maximumTop)),
   };

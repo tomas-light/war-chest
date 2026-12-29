@@ -22,8 +22,6 @@ export function RoyalToken(props: Props) {
       aria-label={ariaLabel}
       className={clsx(classes.token, classes[size], className)}
       role={imageRole}
-    >
-      <span aria-hidden="true">♛</span>
-    </span>
+    />
   );
 }

@@ -20,6 +20,7 @@
   );
   --wc-font-body: 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
   --wc-font-display: georgia, 'Times New Roman', serif;
+  --wc-game-header-height: 69px;
 
   background: var(--wc-color-void);
   color: var(--wc-color-text);
@@ -27,6 +28,12 @@
   font-family: var(--wc-font-body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+}
+
+@media (width <= 760px) {
+  :root {
+    --wc-game-header-height: 63px;
+  }
 }
 
 * {

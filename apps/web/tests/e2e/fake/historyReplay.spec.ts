@@ -43,8 +43,9 @@ test('touch previews a completed turn before navigation and retains history when
   await page.goto('/');
   await page.getByLabel('Email').fill('archer@example.com');
   await page.getByRole('button', { name: 'Получить код' }).click();
-  await page.getByLabel('Код из письма').fill('123456');
-  await page.getByRole('button', { name: 'Войти', exact: true }).tap();
+  const code = page.getByLabel('Код из письма');
+  await code.fill('123456');
+  await code.press('Enter');
   await expect(page).toHaveURL(/\/lobby$/);
 
   const gameId = await page.evaluate(async () => {
@@ -126,10 +127,12 @@ test('touch previews a completed turn before navigation and retains history when
     fullPage: true,
   });
   await expect(turn).not.toHaveAttribute('aria-current', 'step');
-  await expect(page.getByText('СЕЙЧАС', { exact: true })).toHaveCount(0);
+  await expect(queue.locator('[data-state="idle"]')).toBeVisible();
+  await expect(
+    queue.getByRole('img', { name: /^Сейчас ходит / })
+  ).toBeVisible();
   await page.setViewportSize({ height: 844, width: 320 });
-  const bounds = await detail.boundingBox();
-  expect((bounds?.x ?? 0) + (bounds?.width ?? 0)).toBeLessThanOrEqual(320);
+  await expect(detail).toBeInViewport({ ratio: 1 });
   await page.screenshot({
     path: 'test-results/history-touch-detail-320.png',
     fullPage: true,
@@ -152,9 +155,9 @@ test('touch previews a completed turn before navigation and retains history when
     });
   }, gameId);
 
-  await expect(
-    queue.getByRole('button', { name: /^Сейчас ходит / })
-  ).toHaveCount(0);
+  await expect(queue.getByRole('img', { name: /^Сейчас ходит / })).toHaveCount(
+    0
+  );
   await expect(turn).toHaveAttribute('aria-current', 'step');
   await page
     .getByRole('button', { name: 'Вернуться к текущему ходу', exact: true })

@@ -6,9 +6,9 @@
   display: grid;
   flex: 0 0 44px;
   padding: 0;
-  border: 1px solid rgb(199 150 53 / 45%);
+  border: 1px solid var(--game-action-border, rgb(199 150 53 / 45%));
   border-radius: 50%;
-  background: rgb(8 13 16 / 72%);
+  background: var(--game-action-background, rgb(8 13 16 / 72%));
   color: var(--wc-color-brass-bright);
   cursor: pointer;
   place-items: center;

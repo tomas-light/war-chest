@@ -26,10 +26,16 @@
 }
 
 .withGameInfo {
-  grid-template-columns: minmax(100px, 156px) minmax(0, 1fr) minmax(92px, 156px);
+  min-height: var(--wc-game-header-height);
+  grid-template-columns: 156px minmax(0, 1fr) 156px;
   gap: 8px;
-  padding-top: 2px;
+  padding-top: 3px;
   padding-bottom: 3px;
+  background: var(--wc-color-ink);
+  box-shadow: none;
+
+  --game-action-border: var(--wc-color-brass);
+  --game-action-background: var(--wc-color-ink);
 }
 
 .accessibleStage {
@@ -52,9 +58,9 @@
   display: grid;
   flex: 0 0 44px;
   padding: 0;
-  border: 1px solid rgb(199 150 53 / 45%);
+  border: 1px solid var(--game-action-border, rgb(199 150 53 / 45%));
   border-radius: 50%;
-  background: rgb(8 13 16 / 72%);
+  background: var(--game-action-background, rgb(8 13 16 / 72%));
   color: var(--wc-color-brass-bright);
   cursor: pointer;
   place-items: center;
@@ -236,18 +242,10 @@
   font-size: 13px;
 }
 
-@media (width <= 1000px) {
-  .withGameInfo {
-    grid-template-columns: 116px minmax(0, 1fr) 116px;
-  }
-}
-
 @media (width <= 760px) {
   .withGameInfo {
-    min-height: 64px;
-    grid-template-columns: 92px minmax(0, 1fr) 92px;
-    gap: 4px;
-    padding: 0 8px;
+    grid-template-columns: 96px minmax(0, 1fr) 96px;
+    padding: 0 4px;
   }
 
   .withGameInfo .logo {
@@ -256,13 +254,9 @@
 }
 
 @media (width <= 560px) {
-  .header {
+  .header:not(.withGameInfo) {
     min-height: 64px;
     padding: 9px 8px;
-  }
-
-  .withGameInfo {
-    padding: 0 8px;
   }
 
   .logo {
@@ -273,8 +267,8 @@
     font-size: 18px;
   }
 
-  .leftActions,
-  .rightActions {
+  .header:not(.withGameInfo) .leftActions,
+  .header:not(.withGameInfo) .rightActions {
     gap: 4px;
   }
 

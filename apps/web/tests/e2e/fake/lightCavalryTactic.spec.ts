@@ -212,6 +212,9 @@ for (const width of [1440, 390, 320]) {
 
     await openTactic();
     await target.click();
+    await expect(
+      actingPage.getByRole('button', { name: 'Подтвердить ход' })
+    ).toBeEnabled();
     await actingPage.reload();
     await expect(movingUnit).toHaveAttribute('data-cell-id', destination);
     await expect(

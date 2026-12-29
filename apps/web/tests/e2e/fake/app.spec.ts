@@ -7,6 +7,9 @@ const WARRIOR_PRIEST_EMAIL = 'priest@example.com';
 test('keeps backend selection available when the real API is unavailable', async ({
   page,
 }) => {
+  await page.route('**/api/auth/session', (route) =>
+    route.abort('connectionrefused')
+  );
   await page.goto('/');
 
   await expect(page).toHaveURL(/\/login$/);
@@ -250,17 +253,11 @@ test('updates the lobby and moves role selection inside a waiting game', async (
     name: 'Очередь ходов',
   });
 
-  await expect(turnQueue.getByRole('listitem').first()).toHaveAttribute(
-    'aria-setsize',
-    '3'
-  );
-  await expect(
-    turnQueue.locator('[data-state="current"] button')
-  ).toHaveAccessibleName(/Сейчас ходит/);
+  const currentPlayer = turnQueue.getByRole('img', { name: /^Сейчас ходит / });
+  await expect(currentPlayer).toBeVisible();
+  await expect(turnQueue.getByRole('listitem')).toHaveCount(0);
 
-  const currentTurnLabel = await turnQueue
-    .locator('[data-state="current"] button')
-    .getAttribute('aria-label');
+  const currentTurnLabel = await currentPlayer.getAttribute('aria-label');
   const actingPage = currentTurnLabel?.includes('Cavalry') ? page : secondPage;
 
   await startBlankScreenMonitor(actingPage);
@@ -273,7 +270,7 @@ test('updates the lobby and moves role selection inside a waiting game', async (
 
   await expect(turnQueue.getByRole('listitem').first()).toHaveAttribute(
     'aria-setsize',
-    '4'
+    '1'
   );
   await expect(
     turnQueue.locator('[data-state="done"] button').first()
@@ -301,22 +298,22 @@ test('updates the lobby and moves role selection inside a waiting game', async (
   });
 
   await expect(
-    finishedGameTable.getByRole('img', {
+    finishedGameTable.getByRole('article').getByRole('img', {
       name: 'Аватар пользователя Cavalry',
     })
   ).toBeVisible();
   await expect(
-    finishedGameTable.getByRole('img', {
+    finishedGameTable.getByRole('article').getByRole('img', {
       name: 'Аватар пользователя Archer',
     })
   ).toBeVisible();
   await expect(
-    secondFinishedGameTable.getByRole('img', {
+    secondFinishedGameTable.getByRole('article').getByRole('img', {
       name: 'Аватар пользователя Cavalry',
     })
   ).toBeVisible();
   await expect(
-    secondFinishedGameTable.getByRole('img', {
+    secondFinishedGameTable.getByRole('article').getByRole('img', {
       name: 'Аватар пользователя Archer',
     })
   ).toBeVisible();

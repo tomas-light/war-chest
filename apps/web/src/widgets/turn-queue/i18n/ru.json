@@ -1,5 +1,6 @@
 {
   "CurrentTurnAnchor": {
+    "result": "Итог",
     "now": "СЕЙЧАС",
     "play": "Проиграть историю до текущего хода",
     "pause": "Приостановить replay",
@@ -41,6 +42,7 @@
   "TurnQueue": {
     "label": "Очередь ходов",
     "loadPrevious": "Загрузить предыдущие ходы",
+    "scrollRight": "Прокрутить ленту вправо",
     "scrollDown": "Прокрутить ленту вниз",
     "playerFallback": "Игрок {{playerId}}",
     "summary": {
@@ -61,7 +63,7 @@
         "pass": "{{playerName}} спасовал",
         "pick": "{{playerName}} выбрал карту",
         "recruit": "{{playerName}} нанял жетон",
-        "turn": "Ход {{playerName}} завершён",
+        "turn": "Ход завершён · {{playerName}}",
         "tactic": "{{playerName}} выполнил тактику"
       },
       "upcoming": {

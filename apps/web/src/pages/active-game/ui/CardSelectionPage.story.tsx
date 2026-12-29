@@ -8,7 +8,7 @@ import {
 import { useState } from 'react';
 import { TurnQueue } from '#/widgets/turn-queue';
 import { CardSelectionPage } from './CardSelectionPage';
-import classes from './ActiveGamePage.module.scss';
+import classes from './ActiveGameStage.module.scss';
 
 const QUERY_CLIENT = new QueryClient();
 const PLAYER_IDS = [
@@ -209,22 +209,20 @@ function SelectionStory(props: Props) {
 
   return (
     <QueryClientProvider client={QUERY_CLIENT}>
-      <main className={classes.selectionPage} style={{ margin: '0 auto' }}>
-        <div className={classes.stageLayout}>
-          <TurnQueue
-            gameId="00000000-0000-4000-8000-000000000001"
-            playerProfiles={playerProfiles}
-            view={view}
-          />
-          <CardSelectionPage
-            gameId="00000000-0000-4000-8000-000000000001"
-            isConnectionReady={connected}
-            onConfirmed={ignoreConfirmation}
-            playerProfiles={playerProfiles}
-            userId={userId}
-            view={view}
-          />
-        </div>
+      <main className={classes.selectionPage}>
+        <TurnQueue
+          gameId="00000000-0000-4000-8000-000000000001"
+          playerProfiles={playerProfiles}
+          view={view}
+        />
+        <CardSelectionPage
+          gameId="00000000-0000-4000-8000-000000000001"
+          isConnectionReady={connected}
+          onConfirmed={ignoreConfirmation}
+          playerProfiles={playerProfiles}
+          userId={userId}
+          view={view}
+        />
       </main>
     </QueryClientProvider>
   );

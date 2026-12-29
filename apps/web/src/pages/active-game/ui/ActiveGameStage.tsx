@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { ActiveGameTable } from '#/widgets/game-table';
 import { TurnQueue } from '#/widgets/turn-queue';
 import type { useActiveGameTurn } from '../model/useActiveGameTurn';
+import { ActiveGameActionPanels } from './ActiveGameActionPanels';
 import { ActiveGameHeader } from './ActiveGameHeader';
 import { CardSelectionPage } from './CardSelectionPage';
 import classes from './ActiveGameStage.module.scss';
@@ -57,86 +58,68 @@ export function ActiveGameStage(props: Props) {
       ? activeGameView
       : { ...liveState, battlefield: activeDraft.projectedBattlefield };
 
-  return (
-    <main
-      className={clsx(classes.page, {
-        [classes.selectionPage]: liveState.status === 'cardSelection',
-      })}
-    >
-      {liveState.status === 'finished' && !isReadOnly ? (
-        <>
-          <ActiveGameHeader
-            gameId={gameId}
-            onBack={openLobby}
-            playerProfiles={playerProfiles}
-            userId={userId}
-            view={liveState}
-          />
+  const queue = (
+    <TurnQueue
+      gameId={gameId}
+      history={historyControls}
+      playerProfiles={playerProfiles}
+      userId={userId}
+      view={liveState}
+    />
+  );
 
-          <div className={classes.stageLayout}>
-            <TurnQueue
-              gameId={gameId}
-              history={historyControls}
-              playerProfiles={playerProfiles}
-              userId={userId}
-              view={liveState}
-            />
-            <div className={classes.layout}>
-              <ActiveGameTable
-                onHandCoinClick={handleHandCoinClick}
-                playerProfiles={playerProfiles}
-                selectedCoinIndex={null}
-                userId={userId}
-                view={liveState}
-              />
-            </div>
-          </div>
-        </>
-      ) : (
-        <div className={classes.stageLayout}>
-          <TurnQueue
-            gameId={gameId}
-            history={historyControls}
-            playerProfiles={playerProfiles}
-            userId={userId}
-            view={liveState}
-          />
-          {liveState.status === 'cardSelection' ? (
-            <CardSelectionPage
-              gameId={gameId}
-              isConnectionReady={isConnectionReady}
-              onConfirmed={hydrateGame}
-              playerProfiles={playerProfiles}
-              userId={userId}
-              view={liveState}
-            />
-          ) : (
-            <div className={classes.layout}>
-              <ActiveGameTable
-                deployCells={deployCells}
-                moveCells={moveCells}
-                movableUnitIds={movableUnitIds}
-                onCancelRecruitSelection={closeTargetSelection}
-                onDeployCellClick={handleDeployCellClick}
-                onHandCoinClick={handleHandCoinClick}
-                onMoveCellClick={handleMoveCellClick}
-                onMoveUnitClick={handleMoveUnitClick}
-                onRecruitUnitClick={handleRecruitUnitClick}
-                playerProfiles={playerProfiles}
-                recruitUnits={recruitUnits}
-                readOnly={isReadOnly}
-                selectedCoinIndex={currentSelectedCoin?.index ?? null}
-                selectedUnitId={
-                  currentManeuverUnit?.battlefieldUnitId ??
-                  targetSelection?.battlefieldUnitId
-                }
-                userId={userId}
-                view={displayedView}
-              />
-            </div>
-          )}
-        </div>
+  if (liveState.status === 'cardSelection') {
+    return (
+      <main className={classes.selectionPage}>
+        {queue}
+        <CardSelectionPage
+          gameId={gameId}
+          isConnectionReady={isConnectionReady}
+          onConfirmed={hydrateGame}
+          playerProfiles={playerProfiles}
+          userId={userId}
+          view={liveState}
+        />
+      </main>
+    );
+  }
+
+  const showResult = liveState.status === 'finished' && !isReadOnly;
+
+  return (
+    <main className={clsx(classes.page, { [classes.result]: showResult })}>
+      {showResult && (
+        <ActiveGameHeader
+          gameId={gameId}
+          onBack={openLobby}
+          playerProfiles={playerProfiles}
+          userId={userId}
+          view={liveState}
+        />
       )}
+      <ActiveGameTable
+        actionPanel={<ActiveGameActionPanels turn={turn} />}
+        deployCells={deployCells}
+        moveCells={moveCells}
+        movableUnitIds={movableUnitIds}
+        onCancelRecruitSelection={closeTargetSelection}
+        onDeployCellClick={handleDeployCellClick}
+        onHandCoinClick={handleHandCoinClick}
+        onMoveCellClick={handleMoveCellClick}
+        onMoveUnitClick={handleMoveUnitClick}
+        onRecruitUnitClick={handleRecruitUnitClick}
+        playerProfiles={playerProfiles}
+        recruitUnits={recruitUnits}
+        readOnly={isReadOnly}
+        selectedCoinIndex={currentSelectedCoin?.index ?? null}
+        selectedUnitId={
+          currentManeuverUnit?.battlefieldUnitId ??
+          targetSelection?.battlefieldUnitId
+        }
+        turnQueue={queue}
+        userId={userId}
+        view={displayedView}
+      />
     </main>
   );
 }

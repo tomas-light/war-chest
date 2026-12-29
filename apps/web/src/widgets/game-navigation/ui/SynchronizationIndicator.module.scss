@@ -1,0 +1,61 @@
+.indicator {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  place-items: center;
+}
+
+.indicator:focus-visible {
+  outline: 2px solid var(--wc-color-cyan);
+  outline-offset: 2px;
+}
+
+.indicator[data-state='ready'] {
+  background: url('../assets/synchronizationReady.svg') center no-repeat;
+}
+
+.indicator:not([data-state='ready']):before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wc-color-brass-bright);
+  content: '';
+}
+
+.indicator[data-state='error']:before {
+  background: var(--wc-color-red);
+}
+
+.tooltip {
+  position: absolute;
+  top: 62px;
+  left: -24px;
+  width: 280px;
+  padding: 14px;
+  border: 1px solid var(--wc-color-brass);
+  background: var(--wc-color-ink);
+  color: var(--wc-color-text);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.tooltip:before {
+  position: absolute;
+  content: '';
+  inset: -20px 0 100%;
+}
+
+@media (width <= 760px) {
+  .tooltip {
+    top: 61px;
+    left: -42px;
+  }
+}

@@ -1,9 +1,5 @@
 import type { GameTurnHistoryItem } from '@war-chest/api-contracts';
-import type {
-  CardSelection,
-  GameView,
-  GameViewPlayer,
-} from '@war-chest/game-engine';
+import type { CardSelection, GameView } from '@war-chest/game-engine';
 
 export interface QueueStep {
   action:
@@ -56,11 +52,7 @@ export function getQueueSteps(
       .sort((first, second) => first.sequence - second.sequence)
       .map((item) => item.step);
 
-    if (view.status === 'finished') {
-      return completedSteps;
-    }
-
-    return [...completedSteps, ...getActiveGameSteps(view)];
+    return completedSteps;
   }
 
   return [];
@@ -107,122 +99,6 @@ function getCardSelectionSteps(
   return limitFutureSteps(steps);
 }
 
-function getActiveGameSteps(view: GameView): QueueStep[] {
-  const players = [...view.players].sort(comparePlayers);
-  const currentPlayerIndex = players.findIndex(
-    (player) => player.id === view.currentPlayerId
-  );
-
-  if (currentPlayerIndex < 0) {
-    return [];
-  }
-
-  const remainingResources = players.map((player) => {
-    const resources = view.battlefield?.playerResources.find(
-      (item) => item.playerId === player.id
-    );
-
-    return {
-      bagCount: resources?.bagCount ?? 0,
-      discardCount: resources?.discard.length ?? 0,
-      handCount: resources?.handCount ?? 0,
-    };
-  });
-  const currentPlayer = players[currentPlayerIndex];
-
-  if (currentPlayer === undefined) {
-    return [];
-  }
-
-  const steps: QueueStep[] = [
-    {
-      action: 'turn',
-      key: `active-${view.moveCount}`,
-      playerId: currentPlayer.id,
-      state: 'current',
-    },
-  ];
-  const remainingTurnCount = remainingResources.reduce(
-    (count, resources) => count + resources.handCount,
-    0
-  );
-  let activePlayerIndex = currentPlayerIndex;
-
-  for (let turn = 0; turn < remainingTurnCount; turn += 1) {
-    const activeResources = remainingResources[activePlayerIndex];
-
-    if (activeResources === undefined || activeResources.handCount === 0) {
-      break;
-    }
-
-    activeResources.handCount -= 1;
-    activeResources.discardCount += 1;
-
-    if (remainingResources.every((resources) => resources.handCount === 0)) {
-      const initiativePlayerIndex = players.findIndex(
-        (player) => player.id === view.initiativePlayerId
-      );
-
-      if (initiativePlayerIndex < 0) {
-        break;
-      }
-
-      for (let offset = 0; offset < players.length; offset += 1) {
-        const playerIndex = (initiativePlayerIndex + offset) % players.length;
-        const player = players[playerIndex];
-        const resources = remainingResources[playerIndex];
-
-        if (
-          player === undefined ||
-          resources === undefined ||
-          (resources.discardCount === 0 && resources.bagCount === 0)
-        ) {
-          continue;
-        }
-
-        steps.push({
-          action: 'turn',
-          key: `active-${view.moveCount + steps.length}`,
-          playerId: player.id,
-          state: 'upcoming',
-        });
-
-        if (player.id === currentPlayer.id) {
-          return steps;
-        }
-      }
-
-      break;
-    }
-
-    for (let offset = 1; offset <= players.length; offset += 1) {
-      const playerIndex = (activePlayerIndex + offset) % players.length;
-      const player = players[playerIndex];
-      const resources = remainingResources[playerIndex];
-
-      if (player === undefined || resources?.handCount === 0) {
-        continue;
-      }
-
-      steps.push({
-        action: 'turn',
-        key: `active-${view.moveCount + steps.length}`,
-        playerId: player.id,
-        state: 'upcoming',
-      });
-
-      if (player.id === currentPlayer.id) {
-        return steps;
-      }
-
-      activePlayerIndex = playerIndex;
-      break;
-    }
-  }
-
-  return steps;
-}
-
 function limitFutureSteps(steps: QueueStep[]): QueueStep[] {
   const currentStepIndex = steps.findIndex((step) => step.state === 'current');
 
@@ -246,14 +122,6 @@ function limitFutureSteps(steps: QueueStep[]): QueueStep[] {
   }
 
   return steps.slice(0, lastVisibleIndex + 1);
-}
-
-function comparePlayers(first: GameViewPlayer, second: GameViewPlayer): number {
-  if (first.seat !== second.seat) {
-    return first.seat - second.seat;
-  }
-
-  return first.team.localeCompare(second.team);
 }
 
 function getStepState(

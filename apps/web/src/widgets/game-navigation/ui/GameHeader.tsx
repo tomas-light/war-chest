@@ -10,6 +10,7 @@ import GAME_ICON_BACK from '../assets/gameIconBack.svg';
 import GAME_ICON_CLOSE_LOBBY from '../assets/gameIconCloseLobby.svg';
 import GAME_ICON_MENU from '../assets/gameIconMenu.svg';
 import { useGameHeaderMenu } from '../model/useGameHeaderMenu';
+import { SynchronizationIndicator } from './SynchronizationIndicator';
 import classes from './GameHeader.module.scss';
 
 const DeveloperPanel = import.meta.env.DEV
@@ -81,7 +82,12 @@ export function GameHeader(props: Props) {
           </button>
           <WarChestLogo className={classes.logo} />
           {synchronizationState === undefined ||
-          synchronizationLabel === undefined ? null : (
+          synchronizationLabel === undefined ? null : gameInfo !== undefined ? (
+            <SynchronizationIndicator
+              label={synchronizationLabel}
+              state={synchronizationState}
+            />
+          ) : (
             <span
               aria-label={synchronizationLabel}
               className={classes.synchronization}
