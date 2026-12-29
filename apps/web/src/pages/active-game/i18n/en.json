@@ -17,6 +17,7 @@
     "chooseDeployCell": "Choose a highlighted cell to deploy",
     "chooseMoveUnit": "Choose a highlighted unit to move",
     "chooseMoveCell": "Choose a highlighted adjacent cell",
+    "chooseTacticMoveCell": "Choose a highlighted cell",
     "confirmTurn": "Confirm turn",
     "connecting": "Connecting to the game table…",
     "draftDeploy": "Deploy to cell {{cellId}}",

@@ -3,6 +3,7 @@ import {
   type TurnAction,
   type UnitId,
   getTurnActionOptions,
+  getUnitTacticOptions,
 } from '@war-chest/game-engine';
 import { useTurnDraft } from '#/features/game-actions';
 import { useApiErrorMessage } from '#/shared/api';
@@ -61,6 +62,8 @@ interface Result extends Omit<
   isReadOnly: boolean;
   selectTacticMovement(this: void): void;
 }
+
+const SINGLE_MANEUVER_TACTIC_LIMIT = 1;
 
 export function useActiveGameTurn(options: Options): Result {
   const { gameId, hydrateGame, liveState, replay, userId, viewedState } =
@@ -227,6 +230,24 @@ export function useActiveGameTurn(options: Options): Result {
       const [onlyMove] = options.moves;
 
       if (options.moves.length === 1 && onlyMove !== undefined) {
+        battlefieldUnitId = onlyMove.battlefieldUnitId;
+      }
+    }
+
+    if (type === 'tactic' && activeGameView !== null) {
+      const options = getUnitTacticOptions({
+        coinIndex,
+        game: activeGameView,
+        maneuvers: [],
+        playerId: userId,
+      });
+      const [onlyMove] = options?.moves ?? [];
+
+      if (
+        options?.maneuverLimit === SINGLE_MANEUVER_TACTIC_LIMIT &&
+        options.moves.length === 1 &&
+        onlyMove !== undefined
+      ) {
         battlefieldUnitId = onlyMove.battlefieldUnitId;
       }
     }

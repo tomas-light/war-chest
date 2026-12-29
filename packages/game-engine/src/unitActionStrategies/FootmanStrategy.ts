@@ -19,6 +19,7 @@ export class FootmanStrategy extends StandardUnitStrategy {
 
     if (
       battlefield === null ||
+      game.settings.format !== 'duel' ||
       !this.canUseTactic(battlefield.units, playerId) ||
       !this.hasValidManeuverSequence(maneuvers)
     ) {

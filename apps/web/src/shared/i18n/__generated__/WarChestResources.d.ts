@@ -242,6 +242,7 @@ export interface WarChestResources {
       chooseDeployCell: '';
       chooseMoveCell: '';
       chooseMoveUnit: '';
+      chooseTacticMoveCell: '';
       chooseTacticUnit: '{{number}} {{total}} {{unit}}';
       confirmTurn: '';
       connecting: '';
@@ -906,6 +907,7 @@ export interface WarChestTranslationParameters {
   'pages/active-game.ActiveGamePage.chooseDeployCell': null;
   'pages/active-game.ActiveGamePage.chooseMoveCell': null;
   'pages/active-game.ActiveGamePage.chooseMoveUnit': null;
+  'pages/active-game.ActiveGamePage.chooseTacticMoveCell': null;
   'pages/active-game.ActiveGamePage.chooseTacticUnit': {
     number: unknown;
     total: unknown;

@@ -49,6 +49,10 @@ export function useTurnActionPresentation(options: Options) {
       return t('chooseMoveUnit');
     }
 
+    if (targetSelection?.type === 'tactic') {
+      return t('chooseTacticMoveCell');
+    }
+
     return t('chooseMoveCell');
   }
 

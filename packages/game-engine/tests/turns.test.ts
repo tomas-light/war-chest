@@ -1421,6 +1421,340 @@ describe('team round transitions', () => {
   });
 });
 
+describe('light cavalry tactic', () => {
+  let state: GameState;
+  let command: PerformTurnActionCommandData;
+
+  beforeEach(() => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.999);
+    state = createActiveDuel();
+    state.currentPlayerId = 'player-one';
+
+    if (state.battlefield === null) {
+      throw new Error('The active duel must have a battlefield.');
+    }
+
+    const [resources] = state.battlefield.playerResources;
+
+    if (resources === undefined) {
+      throw new Error('The acting player must have resources.');
+    }
+
+    resources.hand = [
+      { kind: 'unit', unitId: 'lightCavalry' },
+      { kind: 'royal' },
+      { kind: 'unit', unitId: 'cavalry' },
+    ];
+    state.battlefield.units = [
+      {
+        bolstered: 2,
+        cellId: 'B1',
+        id: 'moving-light-cavalry',
+        ownerId: 'player-one',
+        unitId: 'lightCavalry',
+      },
+    ];
+    command = {
+      action: {
+        maneuvers: [
+          {
+            battlefieldUnitId: 'moving-light-cavalry',
+            cellId: 'D3',
+            type: 'move',
+          },
+        ],
+        type: 'tactic',
+        unitId: 'lightCavalry',
+      },
+      coinIndex: 0,
+      type: 'PerformTurnAction',
+    };
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test('keeps the two-cell tactic unavailable for ordinary cavalry', () => {
+    const [unit] = state.battlefield!.units;
+    unit.unitId = 'cavalry';
+
+    expect(
+      getUnitTacticOptions({
+        coinIndex: 2,
+        game: state,
+        maneuvers: [],
+        playerId: 'player-one',
+      })
+    ).toBeNull();
+  });
+
+  test('offers every free cell within two hex steps from an edge', () => {
+    expect(
+      getUnitTacticOptions({
+        coinIndex: 0,
+        game: state,
+        maneuvers: [],
+        playerId: 'player-one',
+      })?.moves
+    ).toEqual([
+      {
+        battlefieldUnitId: 'moving-light-cavalry',
+        cellIds: ['A1', 'A2', 'B2', 'B3', 'C1', 'C2', 'C3', 'D1', 'D2', 'D3'],
+      },
+    ]);
+  });
+
+  test('offers the full eighteen-cell radius in the center', () => {
+    state.battlefield!.units[0].cellId = 'D4';
+
+    expect(
+      getUnitTacticOptions({
+        coinIndex: 0,
+        game: state,
+        maneuvers: [],
+        playerId: 'player-one',
+      })?.moves
+    ).toEqual([
+      {
+        battlefieldUnitId: 'moving-light-cavalry',
+        cellIds: [
+          'B2',
+          'B3',
+          'B4',
+          'C2',
+          'C3',
+          'C4',
+          'C5',
+          'D2',
+          'D3',
+          'D5',
+          'D6',
+          'E3',
+          'E4',
+          'E5',
+          'E6',
+          'F4',
+          'F5',
+          'F6',
+        ],
+      },
+    ]);
+  });
+
+  test('keeps ordinary movement limited to adjacent cells', () => {
+    expect(getTurnActionOptions(state, 'player-one', 0).moves).toEqual([
+      {
+        battlefieldUnitId: 'moving-light-cavalry',
+        cellIds: ['A1', 'B2', 'C1', 'C2'],
+      },
+    ]);
+  });
+
+  test('allows the light cavalry tactic on a team board', () => {
+    const teamState = createActiveTeam();
+    teamState.currentPlayerId = 'player-one';
+    teamState.battlefield!.units = state.battlefield!.units;
+    teamState.battlefield!.units[0].cellId = 'A3';
+    const [resources] = teamState.battlefield!.playerResources;
+
+    if (resources === undefined) {
+      throw new Error('The acting player must have resources.');
+    }
+
+    resources.hand = [
+      { kind: 'unit', unitId: 'lightCavalry' },
+      { kind: 'royal' },
+    ];
+
+    if (command.action.type !== 'tactic') {
+      throw new Error('The command must contain a tactic.');
+    }
+
+    const [maneuver] = command.action.maneuvers;
+    maneuver.cellId = 'A5';
+    const [event] = decide(teamState, 'player-one', command);
+
+    if (event === undefined) {
+      throw new Error('The team tactic must emit an event.');
+    }
+
+    expect(
+      applyEvent(teamState, parseGameEventData(event)).battlefield?.units
+    ).toEqual([{ ...state.battlefield!.units[0], cellId: 'A5' }]);
+  });
+
+  test.each(['player-one', 'player-two'])(
+    'cannot move through occupied cells owned by %s',
+    (ownerId) => {
+      state.battlefield!.units.push(
+        ...(['C1', 'C2'] as const).map((cellId) => ({
+          bolstered: 0,
+          cellId,
+          id: `blocking-${cellId}`,
+          ownerId,
+          unitId: 'pikeman' as const,
+        }))
+      );
+
+      expect(
+        getUnitTacticOptions({
+          coinIndex: 0,
+          game: state,
+          maneuvers: [],
+          playerId: 'player-one',
+        })?.moves
+      ).toEqual([
+        {
+          battlefieldUnitId: 'moving-light-cavalry',
+          cellIds: ['A1', 'A2', 'B2', 'B3', 'C3'],
+        },
+      ]);
+      expect(decide(state, 'player-one', command)).toEqual([]);
+    }
+  );
+
+  test('uses an alternative free route when one intermediate cell is blocked', () => {
+    state.battlefield!.units.push({
+      bolstered: 0,
+      cellId: 'C2',
+      id: 'blocker',
+      ownerId: 'player-two',
+      unitId: 'pikeman',
+    });
+
+    expect(
+      getUnitTacticOptions({
+        coinIndex: 0,
+        game: state,
+        maneuvers: [],
+        playerId: 'player-one',
+      })?.moves
+    ).toEqual([
+      {
+        battlefieldUnitId: 'moving-light-cavalry',
+        cellIds: ['A1', 'A2', 'B2', 'B3', 'C1', 'C3', 'D1', 'D2'],
+      },
+    ]);
+  });
+
+  test.each(['A1', 'D3'] as const)(
+    'previews the tactic to %s while preserving the unit and live state',
+    (cellId) => {
+      if (command.action.type !== 'tactic') {
+        throw new Error('The command must contain a tactic.');
+      }
+
+      const [maneuver] = command.action.maneuvers;
+      maneuver.cellId = cellId;
+      const originalState = structuredClone(state);
+      const preview = previewTurnAction({
+        action: command.action,
+        coinIndex: 0,
+        playerId: 'player-one',
+        view: createViewFor(state, { playerId: 'player-one', role: 'player' }),
+      });
+
+      expect(preview?.units).toEqual([
+        { ...state.battlefield!.units[0], cellId },
+      ]);
+      expect(state).toEqual(originalState);
+    }
+  );
+
+  test.each(['A1', 'D3'] as const)(
+    'commits and restores the tactic to %s while preserving the unit',
+    (cellId) => {
+      if (command.action.type !== 'tactic') {
+        throw new Error('The command must contain a tactic.');
+      }
+
+      const [maneuver] = command.action.maneuvers;
+      maneuver.cellId = cellId;
+      const originalState = structuredClone(state);
+      const [event] = decide(state, 'player-one', command);
+
+      if (event === undefined) {
+        throw new Error('The tactic must emit an event.');
+      }
+
+      const nextState = applyEvent(state, parseGameEventData(event));
+      const expectedUnit = { ...state.battlefield!.units[0], cellId };
+
+      expect(nextState.battlefield?.units).toEqual([expectedUnit]);
+      expect(state).toEqual(originalState);
+    }
+  );
+
+  test('spends one light cavalry coin face up and advances the turn once', () => {
+    const [event] = decide(state, 'player-one', command);
+
+    if (event === undefined) {
+      throw new Error('The tactic must emit an event.');
+    }
+
+    const nextState = applyEvent(state, event);
+    const [resources] = nextState.battlefield!.playerResources;
+
+    expect(resources?.hand).toHaveLength(2);
+    expect(resources?.discard).toEqual([
+      { coin: { kind: 'unit', unitId: 'lightCavalry' }, faceUp: true },
+    ]);
+    expect(nextState.currentPlayerId).toBe('player-two');
+    expect(nextState.moveCount).toBe(state.moveCount + 1);
+  });
+
+  test.each(['B1', 'D4', 'G7'] as const)(
+    'rejects the source or out-of-radius target %s',
+    (cellId) => {
+      if (command.action.type !== 'tactic') {
+        throw new Error('The command must contain a tactic.');
+      }
+
+      const [maneuver] = command.action.maneuvers;
+      maneuver.cellId = cellId;
+
+      expect(decide(state, 'player-one', command)).toEqual([]);
+    }
+  );
+
+  test.each([1, 2])(
+    'rejects payment with another coin at index %s',
+    (coinIndex) => {
+      expect(decide(state, 'player-one', { ...command, coinIndex })).toEqual(
+        []
+      );
+    }
+  );
+
+  test.each(['player-two'])(
+    'rejects moving light cavalry belonging to %s',
+    (ownerId) => {
+      state.battlefield!.units[0].ownerId = ownerId;
+
+      expect(decide(state, 'player-one', command)).toEqual([]);
+    }
+  );
+
+  test.each([0, 2])('rejects a tactic containing %s movements', (count) => {
+    if (command.action.type !== 'tactic') {
+      throw new Error('The command must contain a tactic.');
+    }
+
+    const [maneuver] = command.action.maneuvers;
+
+    if (maneuver === undefined) {
+      throw new Error('The fixture must contain a movement.');
+    }
+
+    command.action.maneuvers = Array.from({ length: count }, () => ({
+      ...maneuver,
+    }));
+
+    expect(decide(state, 'player-one', command)).toEqual([]);
+  });
+});
+
 function createActiveDuel(): GameState {
   const gameCreated = createGame({
     creatorId: 'player-one',

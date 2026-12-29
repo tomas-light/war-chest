@@ -11,7 +11,6 @@ export function getUnitTacticOptions(
   if (
     battlefield === null ||
     game.status !== 'active' ||
-    game.settings.format !== 'duel' ||
     game.currentPlayerId !== playerId ||
     !Number.isInteger(coinIndex) ||
     coinIndex < 0
