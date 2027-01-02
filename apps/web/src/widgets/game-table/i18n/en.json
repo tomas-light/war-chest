@@ -32,8 +32,6 @@
   "PlayerPanel": {
     "bag": "Token bag",
     "blackTeam": "Black team",
-    "cancelRecruitSelection": "Cancel selection",
-    "chooseRecruitUnit": "Choose a coin to recruit",
     "closedDiscardCount": "Face-down coins in discard: {{count}}",
     "disconnected": "Connection lost",
     "discard": "Discard",

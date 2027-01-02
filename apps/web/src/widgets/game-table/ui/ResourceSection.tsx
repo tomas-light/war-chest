@@ -11,7 +11,6 @@ import classes from './ResourceSection.module.scss';
 
 interface Props {
   items: readonly ResourceStack[];
-  onCancelRecruitSelection?(this: void): void;
   onRecruitUnitClick?(this: void, unitId: UnitId): void;
   recruitUnits?: readonly UnitId[];
   variant: 'discard' | 'eliminated' | 'supply';
@@ -24,13 +23,7 @@ const ICONS = {
 };
 
 export function ResourceSection(props: Props) {
-  const {
-    items,
-    onCancelRecruitSelection,
-    onRecruitUnitClick,
-    recruitUnits,
-    variant,
-  } = props;
+  const { items, onRecruitUnitClick, recruitUnits, variant } = props;
 
   const { t } = useTranslation('widgets/game-table', {
     keyPrefix: 'PlayerPanel',
@@ -59,14 +52,6 @@ export function ResourceSection(props: Props) {
       data-resource={variant}
       ref={section}
     >
-      {isRecruiting && (
-        <div className={classes.recruitHint}>
-          <span>{t('chooseRecruitUnit')}</span>
-          <button onClick={onCancelRecruitSelection} type="button">
-            {t('cancelRecruitSelection')}
-          </button>
-        </div>
-      )}
       <div className={classes.row}>
         <img
           alt=""
@@ -82,8 +67,20 @@ export function ResourceSection(props: Props) {
   function renderStack(item: ResourceStack) {
     const { coin, count, key } = item;
     const label = getLabel(item);
-    const content = (
-      <>
+    const canRecruit =
+      coin?.kind === 'unit' &&
+      recruitUnits?.includes(coin.unitId) &&
+      onRecruitUnitClick !== undefined;
+
+    return (
+      <span
+        className={classes.stack}
+        key={key}
+        role={canRecruit ? undefined : 'img'}
+        aria-label={canRecruit ? undefined : label}
+        title={label}
+        data-hidden={coin === null}
+      >
         {coin === null ? (
           <WarChestLogo />
         ) : (
@@ -94,38 +91,15 @@ export function ResourceSection(props: Props) {
         {(coin === null || count > 1 || variant === 'supply') && (
           <strong className={classes.counter}>{count}</strong>
         )}
-      </>
-    );
-
-    if (
-      coin?.kind === 'unit' &&
-      recruitUnits?.includes(coin.unitId) &&
-      onRecruitUnitClick !== undefined
-    ) {
-      return (
-        <button
-          aria-label={t('recruitUnit', { unitId: coin.unitId })}
-          className={classes.stack}
-          key={key}
-          onClick={() => onRecruitUnitClick(coin.unitId)}
-          title={label}
-          type="button"
-        >
-          {content}
-        </button>
-      );
-    }
-
-    return (
-      <span
-        className={classes.stack}
-        key={key}
-        role="img"
-        aria-label={label}
-        title={label}
-        data-hidden={coin === null}
-      >
-        {content}
+        {canRecruit && (
+          <button
+            aria-label={t('recruitUnit', { unitId: coin.unitId })}
+            className={classes.recruitButton}
+            onClick={() => onRecruitUnitClick(coin.unitId)}
+            title={label}
+            type="button"
+          />
+        )}
       </span>
     );
   }

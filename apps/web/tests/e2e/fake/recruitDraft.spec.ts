@@ -589,12 +589,13 @@ test('recruits, deploys and moves through private drafts in fake API', async ({
       .first()
       .click();
     await currentPage.getByRole('button', { name: 'Нанять' }).click();
+    const selection = currentPage.getByRole('region', {
+      name: 'Выбор цели действия',
+    });
+    await expect(selection).toContainText('Выберите жетон для найма');
     await expect(
-      currentPage.getByRole('button', { name: 'Отменить выбор' })
+      selection.getByRole('button', { name: 'Отменить выбор' })
     ).toBeVisible();
-    await expect(
-      currentPage.getByRole('region', { name: 'Выбор цели действия' })
-    ).toHaveCount(0);
     await currentPage
       .getByRole('button', { name: /^Нанять:/ })
       .first()

@@ -348,15 +348,17 @@ export function useActiveGameTurn(options: Options): Result {
   }
 
   function handleRecruitUnitClick(unitId: UnitId): void {
-    if (targetSelection?.type !== 'recruit') {
+    if (targetSelection?.type !== 'recruit' || isDraftPending) {
       return;
     }
 
-    saveDraft({
-      action: { type: 'recruit', unitId },
-      coinIndex: targetSelection.coinIndex,
-    });
-    closeTargetSelection();
+    saveDraft(
+      {
+        action: { type: 'recruit', unitId },
+        coinIndex: targetSelection.coinIndex,
+      },
+      { onSettled: finishTargetSelection }
+    );
   }
 
   function handleUnitClick(
@@ -422,8 +424,20 @@ export function useActiveGameTurn(options: Options): Result {
       return;
     }
 
-    saveDraft({ action, coinIndex: targetSelection.coinIndex });
-    closeTargetSelection();
+    saveDraft(
+      { action, coinIndex: targetSelection.coinIndex },
+      { onSettled: finishTargetSelection }
+    );
+  }
+
+  function finishTargetSelection(): void {
+    setTargetSelection((current) => {
+      if (current === targetSelection) {
+        return null;
+      }
+
+      return current;
+    });
   }
 
   function saveTacticManeuver(
@@ -434,14 +448,21 @@ export function useActiveGameTurn(options: Options): Result {
       return;
     }
 
-    saveDraft({
+    const input = {
       action: {
         maneuvers: [...tacticManeuvers, maneuver],
-        type: 'tactic',
+        type: 'tactic' as const,
         unitId: tacticOptions.unitId,
       },
       coinIndex,
-    });
+    };
+
+    if (maneuver.type === 'move') {
+      saveDraft(input, { onSettled: finishTargetSelection });
+      return;
+    }
+
+    saveDraft(input);
     closeTargetSelection();
   }
 }

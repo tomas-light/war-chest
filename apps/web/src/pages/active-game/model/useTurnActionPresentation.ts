@@ -32,6 +32,10 @@ export function useTurnActionPresentation(options: Options) {
       return t('chooseDeployCell');
     }
 
+    if (targetSelection?.type === 'recruit') {
+      return t('chooseRecruitUnit');
+    }
+
     if (targetSelection?.battlefieldUnitId === null) {
       if (targetSelection.type === 'tactic' && tacticOptions !== null) {
         const prompt = getUnitUiStrategy(tacticOptions.unitId).getTacticPrompt({

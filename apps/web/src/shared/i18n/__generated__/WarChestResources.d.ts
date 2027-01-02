@@ -249,6 +249,7 @@ export interface WarChestResources {
       chooseDeployCell: '';
       chooseMoveCell: '';
       chooseMoveUnit: '';
+      chooseRecruitUnit: '';
       chooseTacticMoveCell: '';
       chooseTacticUnit: '{{number}} {{total}} {{unit}}';
       confirmTurn: '';
@@ -669,8 +670,6 @@ export interface WarChestResources {
     PlayerPanel: {
       bag: '';
       blackTeam: '';
-      cancelRecruitSelection: '';
-      chooseRecruitUnit: '';
       closedDiscardCount: '{{count}}';
       discard: '';
       disconnected: '';
@@ -937,6 +936,7 @@ export interface WarChestTranslationParameters {
   'pages/active-game.ActiveGamePage.chooseDeployCell': null;
   'pages/active-game.ActiveGamePage.chooseMoveCell': null;
   'pages/active-game.ActiveGamePage.chooseMoveUnit': null;
+  'pages/active-game.ActiveGamePage.chooseRecruitUnit': null;
   'pages/active-game.ActiveGamePage.chooseTacticMoveCell': null;
   'pages/active-game.ActiveGamePage.chooseTacticUnit': {
     number: unknown;
@@ -1319,8 +1319,6 @@ export interface WarChestTranslationParameters {
   'widgets/game-table.BattlefieldBoard.zoomOut': null;
   'widgets/game-table.PlayerPanel.bag': null;
   'widgets/game-table.PlayerPanel.blackTeam': null;
-  'widgets/game-table.PlayerPanel.cancelRecruitSelection': null;
-  'widgets/game-table.PlayerPanel.chooseRecruitUnit': null;
   'widgets/game-table.PlayerPanel.closedDiscardCount': { count: unknown };
   'widgets/game-table.PlayerPanel.discard': null;
   'widgets/game-table.PlayerPanel.disconnected': null;

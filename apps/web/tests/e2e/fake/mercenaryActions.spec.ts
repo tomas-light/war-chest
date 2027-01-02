@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { monitorHandVisibility } from './monitorHandVisibility';
 import { advanceToUnitCoin, prepareDuelForDeployment } from './prepareUnitDuel';
 
 for (const width of [1440, 320]) {
@@ -33,9 +34,41 @@ for (const width of [1440, 320]) {
     });
 
     await openCoin();
+    const supply = actingPage.locator(
+      '[data-current="true"] [data-resource="supply"]'
+    );
+    const token = await supply.locator('span > span').first().elementHandle();
+    const selection = actingPage.getByRole('region', {
+      name: 'Выбор цели действия',
+    });
+
     await recruit.click();
+    await expect(selection).toContainText('Выберите жетон для найма');
+    await expect(supply.getByText('Выберите жетон для найма')).toHaveCount(0);
+    await selection.getByRole('button', { name: 'Отменить выбор' }).click();
+    await expect(mercenary).toHaveCount(0);
+    await expect(
+      token.evaluate((element) => element.isConnected)
+    ).resolves.toBe(true);
+
+    await actingPage
+      .getByRole('button', { name: /^(Жетон |Королевский жетон )/ })
+      .first()
+      .click();
+    await recruit.click();
+    const hand = actingPage.locator(`[data-hand="${setup.playerId}"]`);
+    const expectHandStayedHidden = await monitorHandVisibility(hand);
+
+    await mercenary.focus();
+    await expect(mercenary).toBeFocused();
+    await expect(mercenary).toHaveAccessibleDescription(/Наёмник.*\d/);
     await mercenary.click();
     await expect(draft).toContainText('Наёмник');
+    await expect(
+      token.evaluate((element) => element.isConnected)
+    ).resolves.toBe(true);
+    await expect(confirm).toBeEnabled();
+    await expectHandStayedHidden();
     await expect(draft).not.toContainText('Бесплатный манёвр');
     await confirmTurn();
 

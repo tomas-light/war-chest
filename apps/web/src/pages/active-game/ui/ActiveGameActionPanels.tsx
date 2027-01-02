@@ -34,17 +34,18 @@ export function ActiveGameActionPanels(props: Props) {
     <>
       {activeDraft === null &&
         currentManeuverUnit === null &&
-        (targetSelection?.type === 'capture' ||
-          targetSelection?.type === 'deploy' ||
-          targetSelection?.type === 'move' ||
-          targetSelection?.type === 'tactic') && (
+        targetSelection !== null && (
           <section
             aria-label={t('targetTitle')}
             className={classes.actionPanel}
           >
             <strong>{getTargetPrompt()}</strong>
 
-            <Button onClick={closeTargetSelection} variant="secondary">
+            <Button
+              disabled={isDraftPending}
+              onClick={closeTargetSelection}
+              variant="secondary"
+            >
               {t('cancelSelection')}
             </Button>
           </section>

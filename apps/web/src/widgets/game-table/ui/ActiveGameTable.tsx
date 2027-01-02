@@ -20,7 +20,6 @@ interface Props {
   deployCells?: readonly CellId[];
   moveCells?: readonly CellId[];
   unitSelection?: UnitSelection;
-  onCancelRecruitSelection?(this: void): void;
   onDeployCellClick?(this: void, cellId: CellId): void;
   onMoveCellClick?(this: void, cellId: CellId): void;
   onUnitClick?(
@@ -46,7 +45,6 @@ export function ActiveGameTable(props: Props) {
     deployCells,
     moveCells,
     unitSelection,
-    onCancelRecruitSelection,
     onDeployCellClick,
     onMoveCellClick,
     onUnitClick,
@@ -163,7 +161,6 @@ export function ActiveGameTable(props: Props) {
               isCurrent={isCurrent}
               key={player.id}
               label={getPlayerLabel(player, position)}
-              onCancelRecruitSelection={onCancelRecruitSelection}
               onRecruitUnitClick={onRecruitUnitClick}
               player={player}
               profile={getProfile(player.id)}

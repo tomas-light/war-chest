@@ -35,7 +35,6 @@ export function ActiveGameStage(props: Props) {
   } = props;
   const {
     activeDraft,
-    closeTargetSelection,
     currentManeuverUnit,
     currentSelectedCoin,
     deployCells,
@@ -102,7 +101,6 @@ export function ActiveGameStage(props: Props) {
         deployCells={deployCells}
         moveCells={moveCells}
         unitSelection={unitSelection}
-        onCancelRecruitSelection={closeTargetSelection}
         onDeployCellClick={handleDeployCellClick}
         onHandCoinClick={handleHandCoinClick}
         onMoveCellClick={handleMoveCellClick}

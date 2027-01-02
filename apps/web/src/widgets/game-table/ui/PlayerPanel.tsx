@@ -14,7 +14,6 @@ interface Props {
   hasInitiative: boolean;
   isCurrent: boolean;
   label: string;
-  onCancelRecruitSelection?(this: void): void;
   onRecruitUnitClick?(this: void, unitId: UnitId): void;
   player: GameViewPlayer;
   profile: LobbyGamePlayer | undefined;
@@ -28,7 +27,6 @@ export function PlayerPanel(props: Props) {
     hasInitiative,
     isCurrent,
     label,
-    onCancelRecruitSelection,
     onRecruitUnitClick,
     player,
     profile,
@@ -72,7 +70,6 @@ export function PlayerPanel(props: Props) {
           <ResourceSection items={stacks.discard} variant="discard" />
           <ResourceSection
             items={stacks.supply}
-            onCancelRecruitSelection={onCancelRecruitSelection}
             onRecruitUnitClick={onRecruitUnitClick}
             recruitUnits={recruitUnits}
             variant="supply"

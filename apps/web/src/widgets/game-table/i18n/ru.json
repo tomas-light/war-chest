@@ -32,8 +32,6 @@
   "PlayerPanel": {
     "bag": "Мешок жетонов",
     "blackTeam": "Чёрная команда",
-    "cancelRecruitSelection": "Отменить выбор",
-    "chooseRecruitUnit": "Выберите жетон для найма",
     "closedDiscardCount": "Закрытых жетонов в сбросе: {{count}}",
     "disconnected": "Соединение потеряно",
     "discard": "Сброс",

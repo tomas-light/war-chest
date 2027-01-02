@@ -81,32 +81,19 @@
   }
 }
 
-.recruitHint {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-bottom: 6px;
-  color: var(--wc-color-cyan-soft);
-  font-size: 12px;
-}
-
-.recruitHint button {
-  padding: 2px 6px;
-  border: 1px solid var(--wc-color-brass);
-  border-radius: 4px;
-  background: var(--wc-color-ink);
-  color: var(--wc-color-text);
-  cursor: pointer;
-}
-
-button.stack {
+.recruitButton {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
   box-shadow: 0 0 12px rgb(21 217 237 / 40%);
   cursor: pointer;
+  inset: 0;
   outline: 2px solid var(--wc-color-cyan);
 }
 
-button.stack:hover {
+.recruitButton:hover {
   box-shadow: 0 0 18px rgb(21 217 237 / 70%);
 }
 
