@@ -1,5 +1,6 @@
 {
   "CurrentTurnAnchor": {
+    "result": "Итог",
     "now": "СЕЙЧАС",
     "play": "Проиграть историю до текущего хода",
     "pause": "Приостановить replay",
@@ -23,7 +24,14 @@
       "white": "Белые",
       "black": "Чёрные"
     },
+    "cell": "Клетка {{cell}}",
+    "captureStep": "Захват точки {{cell}}",
+    "captureResult": {
+      "white": "Контроль точки перешёл к белой команде.",
+      "black": "Контроль точки перешёл к чёрной команде."
+    },
     "actions": {
+      "capture": "Захват",
       "deploy": "Размещение",
       "move": "Перемещение",
       "pass": "Пас",
@@ -41,10 +49,12 @@
   "TurnQueue": {
     "label": "Очередь ходов",
     "loadPrevious": "Загрузить предыдущие ходы",
+    "scrollRight": "Прокрутить ленту вправо",
     "scrollDown": "Прокрутить ленту вниз",
     "playerFallback": "Игрок {{playerId}}",
     "summary": {
       "current": {
+        "capture": "{{playerName}} сейчас захватывает точку",
         "ban": "{{playerName}} сейчас банит карту",
         "deploy": "{{playerName}} сейчас разыгрывает юнита",
         "move": "{{playerName}} сейчас перемещает юнита",
@@ -55,16 +65,18 @@
         "tactic": "{{playerName}} сейчас выполняет тактику"
       },
       "done": {
+        "capture": "{{playerName}} захватил точку",
         "ban": "{{playerName}} забанил карту",
         "deploy": "{{playerName}} разыграл юнита",
         "move": "{{playerName}} переместил юнита",
         "pass": "{{playerName}} спасовал",
         "pick": "{{playerName}} выбрал карту",
         "recruit": "{{playerName}} нанял жетон",
-        "turn": "Ход {{playerName}} завершён",
+        "turn": "Ход завершён · {{playerName}}",
         "tactic": "{{playerName}} выполнил тактику"
       },
       "upcoming": {
+        "capture": "{{playerName}} будет захватывать точку",
         "ban": "{{playerName}} будет банить карту",
         "deploy": "{{playerName}} будет разыгрывать юнита",
         "move": "{{playerName}} будет перемещать юнита",

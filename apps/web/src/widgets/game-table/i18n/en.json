@@ -5,16 +5,24 @@
     "playerBottom": "Bottom player",
     "playerTop": "Top player",
     "preparing": "Preparing the battlefield…",
-    "showTeammate": "Show the other team player",
     "tableArea": "Game board",
     "you": "You"
   },
   "BattlefieldBoard": {
     "moveToCell": "Move to cell {{cellId}}",
-    "selectMoveUnit": "Move {{unit}} from cell {{cellId}}",
+    "selectUnit": {
+      "capture": "Control cell {{cellId}} with {{unit}}",
+      "move": "Move {{unit}} from cell {{cellId}}",
+      "tactic": "Choose {{unit}} on cell {{cellId}} for the tactic"
+    },
     "deployToCell": "Deploy to cell {{cellId}}",
     "cell": "Cell {{cellId}}",
     "controlPoint": "Control point on cell {{cellId}}",
+    "control": {
+      "black": "Controlled by the black team",
+      "neutral": "Neutral location",
+      "white": "Controlled by the white team"
+    },
     "resetZoom": "Reset board zoom",
     "unit": "{{unit}} on cell {{cellId}}",
     "zoomControls": "Game board zoom",
@@ -24,26 +32,21 @@
   "PlayerPanel": {
     "bag": "Token bag",
     "blackTeam": "Black team",
-    "cancelRecruitSelection": "Cancel selection",
-    "chooseRecruitUnit": "Choose a coin to recruit",
     "closedDiscardCount": "Face-down coins in discard: {{count}}",
     "disconnected": "Connection lost",
     "discard": "Discard",
     "eliminated": "Eliminated",
-    "empty": "Seat available",
     "hand": "Hand · {{count}}",
     "initiative": "Initiative owner",
     "left": "Left the game",
-    "noPlayer": "No player",
-    "openRoyalCoin": "Face-up royal coin",
     "openUnitCoin": "Face-up {{unitId}} coin",
+    "openRoyalCoin": "Face-up royal coin",
     "playerFallback": "Player {{playerId}}",
     "royalCoin": "Royal coin {{number}}",
     "recruitUnit": "Recruit: {{unitId}}",
     "supply": "Supply",
     "unitCoin": "{{unitId}} coin {{number}}",
     "unitCount": "{{count}} of {{total}}",
-    "unknownOpenCoin": "Face-up coin",
     "whiteTeam": "White team"
   }
 }

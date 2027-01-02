@@ -39,7 +39,7 @@ interface Result extends Omit<
   handleDeployCellClick(this: void, cellId: CellId): void;
   handleHandCoinClick(this: void, input: HandCoinClickInput): void;
   handleMoveCellClick(this: void, cellId: CellId): void;
-  handleMoveUnitClick(
+  handleUnitClick(
     this: void,
     battlefieldUnitId: string,
     anchorElement: HTMLButtonElement
@@ -60,6 +60,7 @@ interface Result extends Omit<
   isDraftPending: boolean;
   isParticipant: boolean;
   isReadOnly: boolean;
+  selectTacticCapture(this: void): void;
   selectTacticMovement(this: void): void;
 }
 
@@ -87,13 +88,10 @@ export function useActiveGameTurn(options: Options): Result {
   });
 
   const activeGameView = viewedState ?? liveState;
-  const isViewingHistory =
-    activeGameView?.lastEventSequence !== liveState?.lastEventSequence;
   const isReadOnly =
     liveState === null ||
-    isViewingHistory ||
-    replay.status === 'loading' ||
-    replay.status === 'error';
+    activeGameView !== liveState ||
+    replay.status !== 'idle';
   const historyControls = {
     error: replay.error === null ? null : getApiErrorMessage(replay.error),
     moveNumber: activeGameView?.moveCount ?? 0,
@@ -116,7 +114,7 @@ export function useActiveGameTurn(options: Options): Result {
     currentSelectedCoin,
     deployCells,
     moveCells,
-    movableUnitIds,
+    unitSelection,
     recruitUnits,
     setSelectedCoin,
     setSelectedManeuverUnit,
@@ -157,7 +155,7 @@ export function useActiveGameTurn(options: Options): Result {
     handleDeployCellClick,
     handleHandCoinClick,
     handleMoveCellClick,
-    handleMoveUnitClick,
+    handleUnitClick,
     handleRecruitUnitClick,
     historyControls,
     isDraftLoading,
@@ -165,8 +163,9 @@ export function useActiveGameTurn(options: Options): Result {
     isParticipant,
     isReadOnly,
     moveCells,
-    movableUnitIds,
+    unitSelection,
     recruitUnits,
+    selectTacticCapture,
     selectTacticMovement,
     tacticManeuvers,
     tacticOptions,
@@ -224,6 +223,21 @@ export function useActiveGameTurn(options: Options): Result {
     coinIndex: number
   ): void {
     let battlefieldUnitId: string | null = null;
+
+    if (type === 'capture' && activeGameView !== null) {
+      const { captures } = getTurnActionOptions(
+        activeGameView,
+        userId,
+        coinIndex
+      );
+      const [onlyCapture] = captures;
+
+      if (captures.length === 1 && onlyCapture !== undefined) {
+        setSelectedCoin(null);
+        saveDraft({ action: onlyCapture, coinIndex });
+        return;
+      }
+    }
 
     if (type === 'move' && activeGameView !== null) {
       const options = getTurnActionOptions(activeGameView, userId, coinIndex);
@@ -288,6 +302,25 @@ export function useActiveGameTurn(options: Options): Result {
     confirmDraft(activeDraft);
   }
 
+  function selectTacticCapture(): void {
+    if (
+      currentManeuverUnit === null ||
+      tacticOptions === null ||
+      isDraftPending
+    ) {
+      return;
+    }
+
+    const capture = tacticOptions.captures.find(
+      (option) =>
+        option.battlefieldUnitId === currentManeuverUnit.battlefieldUnitId
+    );
+
+    if (capture !== undefined) {
+      saveTacticManeuver(capture, currentManeuverUnit.coinIndex);
+    }
+  }
+
   function selectTacticMovement(): void {
     if (currentManeuverUnit === null) {
       return;
@@ -315,26 +348,43 @@ export function useActiveGameTurn(options: Options): Result {
   }
 
   function handleRecruitUnitClick(unitId: UnitId): void {
-    if (targetSelection?.type !== 'recruit') {
+    if (targetSelection?.type !== 'recruit' || isDraftPending) {
       return;
     }
 
-    saveDraft({
-      action: { type: 'recruit', unitId },
-      coinIndex: targetSelection.coinIndex,
-    });
-    closeTargetSelection();
+    saveDraft(
+      {
+        action: { type: 'recruit', unitId },
+        coinIndex: targetSelection.coinIndex,
+      },
+      { onSettled: finishTargetSelection }
+    );
   }
 
-  function handleMoveUnitClick(
+  function handleUnitClick(
     battlefieldUnitId: string,
     anchorElement: HTMLButtonElement
   ): void {
-    if (
-      (targetSelection?.type !== 'move' &&
-        targetSelection?.type !== 'tactic') ||
-      isDraftPending
-    ) {
+    if (targetSelection === null || isDraftPending || activeGameView === null) {
+      return;
+    }
+
+    if (targetSelection.type === 'capture') {
+      const { coinIndex } = targetSelection;
+      const { captures } = getTurnActionOptions(
+        activeGameView,
+        userId,
+        coinIndex
+      );
+      const action = captures.find(
+        (option) => option.battlefieldUnitId === battlefieldUnitId
+      );
+
+      if (action !== undefined) {
+        saveDraft({ action, coinIndex });
+        closeTargetSelection();
+      }
+
       return;
     }
 
@@ -348,7 +398,9 @@ export function useActiveGameTurn(options: Options): Result {
       return;
     }
 
-    setTargetSelection({ ...targetSelection, battlefieldUnitId });
+    if (targetSelection.type === 'move') {
+      setTargetSelection({ ...targetSelection, battlefieldUnitId });
+    }
   }
 
   function handleMoveCellClick(cellId: CellId): void {
@@ -361,38 +413,56 @@ export function useActiveGameTurn(options: Options): Result {
       return;
     }
 
-    if (targetSelection.type === 'tactic') {
-      if (tacticOptions === null) {
-        return;
-      }
+    const action = {
+      battlefieldUnitId: targetSelection.battlefieldUnitId,
+      cellId,
+      type: 'move',
+    } as const;
 
-      saveDraft({
-        action: {
-          maneuvers: [
-            ...tacticManeuvers,
-            {
-              battlefieldUnitId: targetSelection.battlefieldUnitId,
-              cellId,
-              type: 'move',
-            },
-          ],
-          type: 'tactic',
-          unitId: tacticOptions.unitId,
-        },
-        coinIndex: targetSelection.coinIndex,
-      });
-      closeTargetSelection();
+    if (targetSelection.type === 'tactic') {
+      saveTacticManeuver(action, targetSelection.coinIndex);
       return;
     }
 
-    saveDraft({
-      action: {
-        battlefieldUnitId: targetSelection.battlefieldUnitId,
-        cellId,
-        type: 'move',
-      },
-      coinIndex: targetSelection.coinIndex,
+    saveDraft(
+      { action, coinIndex: targetSelection.coinIndex },
+      { onSettled: finishTargetSelection }
+    );
+  }
+
+  function finishTargetSelection(): void {
+    setTargetSelection((current) => {
+      if (current === targetSelection) {
+        return null;
+      }
+
+      return current;
     });
+  }
+
+  function saveTacticManeuver(
+    maneuver: Result['tacticManeuvers'][number],
+    coinIndex: number
+  ): void {
+    if (tacticOptions === null) {
+      return;
+    }
+
+    const input = {
+      action: {
+        maneuvers: [...tacticManeuvers, maneuver],
+        type: 'tactic' as const,
+        unitId: tacticOptions.unitId,
+      },
+      coinIndex,
+    };
+
+    if (maneuver.type === 'move') {
+      saveDraft(input, { onSettled: finishTargetSelection });
+      return;
+    }
+
+    saveDraft(input);
     closeTargetSelection();
   }
 }

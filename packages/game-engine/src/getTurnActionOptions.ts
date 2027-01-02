@@ -11,10 +11,17 @@ import type { GameState, GameView } from './state.js';
 import type { UnitId } from './UnitId.js';
 
 export interface TurnActionOptions {
+  captures: readonly UnitCaptureOption[];
   deployedUnitIds: readonly string[];
   deployCells: readonly CellId[];
   moves: readonly UnitMoveOptions[];
   recruitUnits: readonly UnitId[];
+}
+
+interface UnitCaptureOption {
+  battlefieldUnitId: string;
+  cellId: CellId;
+  type: 'capture';
 }
 
 interface UnitMoveOptions {
@@ -35,6 +42,7 @@ export function getTurnActionOptions(
   coinIndex: number
 ): TurnActionOptions {
   const emptyOptions: TurnActionOptions = {
+    captures: [],
     deployedUnitIds: [],
     deployCells: [],
     moves: [],
@@ -63,9 +71,7 @@ export function getTurnActionOptions(
 
   const recruitUnits =
     resources?.supply
-      .filter(
-        (item) => item.count > 0 && getUnitActionStrategy(item.unitId) !== null
-      )
+      .filter((item) => item.count > 0)
       .map((item) => item.unitId) ?? [];
 
   if (selectedCoin.kind === 'royal') {
@@ -77,10 +83,6 @@ export function getTurnActionOptions(
   );
   const deployedUnitIds = deployedUnits.map((unit) => unit.id);
   const strategy = getUnitActionStrategy(selectedCoin.unitId);
-
-  if (strategy === null) {
-    return { ...emptyOptions, deployedUnitIds, recruitUnits };
-  }
 
   const layout = getBattlefieldLayout(game.settings.format);
   const moves = deployedUnits
@@ -109,5 +111,18 @@ export function getTurnActionOptions(
     players: game.players,
   });
 
-  return { deployedUnitIds, deployCells, moves, recruitUnits };
+  const captures = deployedUnits
+    .filter((unit) =>
+      battlefield.controlPoints.some(
+        (point) =>
+          point.cellId === unit.cellId && point.ownerTeam !== player.team
+      )
+    )
+    .map<UnitCaptureOption>((unit) => ({
+      battlefieldUnitId: unit.id,
+      cellId: unit.cellId,
+      type: 'capture',
+    }));
+
+  return { captures, deployedUnitIds, deployCells, moves, recruitUnits };
 }

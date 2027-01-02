@@ -164,5 +164,6 @@ export type {
 export { UNIT_IDS } from './UnitId.js';
 export { getUnitDefinition } from './UnitDefinition.js';
 export { getUnitTacticOptions } from './getUnitTacticOptions.js';
+export { isCompletedTurnActionValid } from './isCompletedTurnActionValid.js';
 export { isUnitTacticActionValid } from './isUnitTacticActionValid.js';
 export type { UnitId } from './UnitId.js';

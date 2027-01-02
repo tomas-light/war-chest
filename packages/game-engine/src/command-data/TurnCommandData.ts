@@ -9,7 +9,7 @@ export interface PassTurnCommandData {
 export type UnitManeuver = {
   battlefieldUnitId: string;
   cellId: CellId;
-  type: 'move';
+  type: 'capture' | 'move';
 };
 
 export type TurnAction =

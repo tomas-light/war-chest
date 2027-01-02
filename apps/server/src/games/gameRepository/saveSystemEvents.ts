@@ -3,8 +3,9 @@ import {
   activeGamePlayers,
   gameEvents,
   games,
+  gameTurnDrafts,
 } from '@war-chest/database';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type {
   SaveSystemEventsInput,
   SaveSystemEventsResult,
@@ -67,6 +68,23 @@ export function saveSystemEvents(
       await transaction
         .delete(activeGamePlayers)
         .where(eq(activeGamePlayers.gameId, input.gameId));
+    } else if (
+      input.events.every(
+        (event) =>
+          event.type === 'PlayerDisconnected' ||
+          event.type === 'PlayerReconnected'
+      )
+    ) {
+      // A reload can change presence without changing the turn or the board.
+      await transaction
+        .update(gameTurnDrafts)
+        .set({ baseVersion: lastEvent.sequence })
+        .where(
+          and(
+            eq(gameTurnDrafts.gameId, input.gameId),
+            eq(gameTurnDrafts.baseVersion, storedGame.currentVersion)
+          )
+        );
     }
 
     return { currentVersion: lastEvent.sequence, status: 'saved' };

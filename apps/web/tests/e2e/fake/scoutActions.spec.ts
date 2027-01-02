@@ -157,7 +157,7 @@ for (const format of ['duel', 'team'] as const) {
           }
 
           const friendlyUnitId = friendlyPlayer.cardIds.find(
-            (unitId) => unitId !== 'scout' && unitId !== 'mercenary'
+            (unitId) => unitId !== 'scout'
           );
 
           if (friendlyUnitId === undefined) {
@@ -282,7 +282,7 @@ for (const format of ['duel', 'team'] as const) {
       await actingPage.keyboard.press('Enter');
       await expect(
         actingPage.getByRole('img', {
-          name: `scout на клетке ${setup.scoutCell}`,
+          name: `Разведчик на клетке ${setup.scoutCell}`,
           exact: true,
         })
       ).toBeVisible();
@@ -292,9 +292,9 @@ for (const format of ['duel', 'team'] as const) {
       ).toBeVisible();
       await actingPage.getByRole('button', { name: 'Отменить ход' }).click();
       await expect(
-        actingPage.getByRole('img', { name: /^scout на клетке / })
+        actingPage.getByRole('img', { name: /^Разведчик на клетке / })
       ).toHaveCount(0);
-      await showOwnHand(actingPage);
+      await expectOwnHand(actingPage);
 
       await actingPage
         .getByRole('button', {
@@ -356,7 +356,7 @@ for (const format of ['duel', 'team'] as const) {
       ).toHaveCount(0);
       await expect(
         actingPage.getByRole('img', {
-          name: `scout на клетке ${label.replace('Переместить на клетку ', '')}`,
+          name: `Разведчик на клетке ${label.replace('Переместить на клетку ', '')}`,
           exact: true,
         })
       ).toBeVisible();
@@ -374,20 +374,13 @@ async function openGame(page: Page, gameId: string): Promise<void> {
   await expect(
     page.getByRole('region', { name: 'Игровое поле' })
   ).toBeVisible();
-  await showOwnHand(page);
+  await expectOwnHand(page);
 }
 
-async function showOwnHand(page: Page): Promise<void> {
+async function expectOwnHand(page: Page): Promise<void> {
   const coin = page
     .getByRole('button', { name: /^(Жетон |Королевский жетон )/ })
     .first();
-
-  if (!(await coin.isVisible())) {
-    await page
-      .getByRole('button', { name: 'Показать другого игрока команды' })
-      .last()
-      .click();
-  }
 
   await expect(coin).toBeVisible();
 }

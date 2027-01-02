@@ -1,7 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { GameView } from '@war-chest/game-engine';
 import { useEffect, useMemo, useState } from 'react';
-import { getGameEventsQueryOptions } from '#/entities/game';
+import {
+  cacheGameView,
+  getGameEventsQueryOptions,
+  invalidateLobbyGames,
+} from '#/entities/game';
 import type { GameSessionStore } from '#/entities/game-session';
 import {
   type ReplayStatus,
@@ -32,6 +36,10 @@ export function useGameReplay(options: Options) {
             getGameEventsQueryOptions({ eventSequence, gameId, userId })
           );
           return history.events;
+        },
+        onLiveUpdate(view) {
+          cacheGameView({ gameId, queryClient, view });
+          void invalidateLobbyGames(queryClient);
         },
         onStatusChange(status, error) {
           if (status === 'error') {

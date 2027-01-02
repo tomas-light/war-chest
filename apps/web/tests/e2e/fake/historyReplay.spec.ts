@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 import type {
   CreateGameRequest,
   GameResponse,
@@ -30,10 +30,7 @@ interface FakeClientModule {
 
 test.use({ hasTouch: true, viewport: { height: 844, width: 390 } });
 
-test('touch previews a completed turn before navigation and retains history when the game finishes', async ({
-  context,
-  page,
-}) => {
+test.beforeEach(async ({ context, page }) => {
   await context.addInitScript(() => {
     localStorage.setItem(
       'war-chest-dev-backend',
@@ -43,50 +40,38 @@ test('touch previews a completed turn before navigation and retains history when
   await page.goto('/');
   await page.getByLabel('Email').fill('archer@example.com');
   await page.getByRole('button', { name: 'Получить код' }).click();
-  await page.getByLabel('Код из письма').fill('123456');
-  await page.getByRole('button', { name: 'Войти', exact: true }).tap();
+  const code = page.getByLabel('Код из письма');
+  await code.fill('123456');
+  await code.press('Enter');
   await expect(page).toHaveURL(/\/lobby$/);
+});
 
-  const gameId = await page.evaluate(async () => {
-    const moduleUrl = '/src/shared/api/fake/createFakeGameApi.ts';
-    const module: unknown = await import(moduleUrl);
-    const { createFakeGameApi } = module as FakeApiModule;
-    const first = createFakeGameApi('10000000-0000-4000-8000-000000000001');
-    const second = createFakeGameApi('10000000-0000-4000-8000-000000000002');
-    let game = await first.createGame({
-      commandId: crypto.randomUUID(),
-      format: 'duel',
-    });
-    game = await first.joinGame(game.gameId, {
-      commandId: crypto.randomUUID(),
-      expectedVersion: game.view.lastEventSequence,
-      seat: 1,
-      team: 'white',
-    });
-    game = await second.joinGame(game.gameId, {
-      commandId: crypto.randomUUID(),
-      expectedVersion: game.view.lastEventSequence,
-      seat: 1,
-      team: 'black',
-    });
-    game = await first.startGame(game.gameId, {
-      commandId: crypto.randomUUID(),
-      expectedVersion: game.view.lastEventSequence,
-    });
+test('keeps the first completed turn fully visible when the table resizes', async ({
+  page,
+}) => {
+  await openGameWithHistory(page, 1);
+  const queue = page.getByRole('complementary', { name: 'Очередь ходов' });
+  const turn = queue.getByRole('listitem').getByRole('button');
 
-    for (let turn = 0; turn < 3; turn += 1) {
-      const current = createFakeGameApi(game.view.currentPlayerId ?? '');
-      const currentGame = await current.getGame(game.gameId);
-      game = await current.passTurn(game.gameId, {
-        coinIndex: 0,
-        commandId: crypto.randomUUID(),
-        expectedVersion: currentGame.view.lastEventSequence,
-      });
-    }
+  for (const viewport of [
+    { width: 902, height: 981 },
+    { width: 844, height: 390 },
+    { width: 841, height: 390 },
+    { width: 840, height: 390 },
+    { width: 768, height: 1024 },
+    { width: 761, height: 981 },
+    { width: 760, height: 981 },
+    { width: 902, height: 981 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(turn).toBeInViewport({ ratio: 1 });
+  }
+});
 
-    return game.gameId;
-  });
-  await page.goto(`/games/play/${gameId}`);
+test('touch previews a completed turn before navigation and retains history when the game finishes', async ({
+  page,
+}) => {
+  const gameId = await openGameWithHistory(page, 3);
   const gameHeader = page.locator('header').first();
   await expect(
     gameHeader.locator('[data-team="white"] [role="status"]')
@@ -126,10 +111,20 @@ test('touch previews a completed turn before navigation and retains history when
     fullPage: true,
   });
   await expect(turn).not.toHaveAttribute('aria-current', 'step');
-  await expect(page.getByText('СЕЙЧАС', { exact: true })).toHaveCount(0);
+  await expect(queue.locator('[data-state="idle"]')).toBeVisible();
+  await expect(
+    queue.getByRole('img', { name: /^Сейчас ходит / })
+  ).toBeVisible();
+  await page.setViewportSize({ height: 390, width: 844 });
+  await detail.getByRole('button', { name: 'Закрыть детали хода' }).tap();
+  await expect(detail).toHaveCount(0);
+  await turn.tap();
+  await expect(
+    detail.getByRole('button', { name: 'Показать этот ход' })
+  ).toBeInViewport({ ratio: 1 });
+
   await page.setViewportSize({ height: 844, width: 320 });
-  const bounds = await detail.boundingBox();
-  expect((bounds?.x ?? 0) + (bounds?.width ?? 0)).toBeLessThanOrEqual(320);
+  await expect(detail).toBeInViewport({ ratio: 1 });
   await page.screenshot({
     path: 'test-results/history-touch-detail-320.png',
     fullPage: true,
@@ -152,9 +147,9 @@ test('touch previews a completed turn before navigation and retains history when
     });
   }, gameId);
 
-  await expect(
-    queue.getByRole('button', { name: /^Сейчас ходит / })
-  ).toHaveCount(0);
+  await expect(queue.getByRole('img', { name: /^Сейчас ходит / })).toHaveCount(
+    0
+  );
   await expect(turn).toHaveAttribute('aria-current', 'step');
   await page
     .getByRole('button', { name: 'Вернуться к текущему ходу', exact: true })
@@ -168,3 +163,48 @@ test('touch previews a completed turn before navigation and retains history when
     .tap();
   await expect(turn).toHaveAttribute('aria-current', 'step');
 });
+
+async function openGameWithHistory(page: Page, turnCount: number) {
+  const gameId = await page.evaluate(async (turnCount) => {
+    const moduleUrl = '/src/shared/api/fake/createFakeGameApi.ts';
+    const module: unknown = await import(moduleUrl);
+    const { createFakeGameApi } = module as FakeApiModule;
+    const first = createFakeGameApi('10000000-0000-4000-8000-000000000001');
+    const second = createFakeGameApi('10000000-0000-4000-8000-000000000002');
+    let game = await first.createGame({
+      commandId: crypto.randomUUID(),
+      format: 'duel',
+    });
+    game = await first.joinGame(game.gameId, {
+      commandId: crypto.randomUUID(),
+      expectedVersion: game.view.lastEventSequence,
+      seat: 1,
+      team: 'white',
+    });
+    game = await second.joinGame(game.gameId, {
+      commandId: crypto.randomUUID(),
+      expectedVersion: game.view.lastEventSequence,
+      seat: 1,
+      team: 'black',
+    });
+    game = await first.startGame(game.gameId, {
+      commandId: crypto.randomUUID(),
+      expectedVersion: game.view.lastEventSequence,
+    });
+
+    for (let turn = 0; turn < turnCount; turn += 1) {
+      const current = createFakeGameApi(game.view.currentPlayerId ?? '');
+      const currentGame = await current.getGame(game.gameId);
+      game = await current.passTurn(game.gameId, {
+        coinIndex: 0,
+        commandId: crypto.randomUUID(),
+        expectedVersion: currentGame.view.lastEventSequence,
+      });
+    }
+
+    return game.gameId;
+  }, turnCount);
+  await page.goto(`/games/play/${gameId}`);
+
+  return gameId;
+}

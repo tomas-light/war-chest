@@ -1,4 +1,4 @@
-import type { Game, GameParticipant } from '@war-chest/database';
+import type { Game, GameParticipant, GameTurnDraft } from '@war-chest/database';
 import type {
   GameCreatedEventData,
   GameEventData,
@@ -129,6 +129,7 @@ export interface StoredEmptyWaitingGame {
 export interface SaveGameCommandInput {
   commandId: string;
   commandType: string;
+  draft?: Pick<GameTurnDraft, 'id' | 'revision'>;
   events: readonly GameEventData[];
   expectedVersion: number;
   gameChanges?: GameProjectionChanges;

@@ -66,7 +66,10 @@ export function useTurnQueueHistory(input: Input) {
     (turn) => !historySequences.has(turn.sequence)
   );
   const steps = getQueueSteps(view, historyItems, visiblePendingTurns);
-  const currentStepIndex = steps.findIndex((step) => step.state === 'current');
+  const currentStepIndex =
+    view.status === 'cardSelection'
+      ? steps.findIndex((step) => step.state === 'current')
+      : steps.length - 1;
   const currentTurnKey =
     view.status === 'cardSelection'
       ? `selection-${view.cardSelection?.choices.length ?? 0}`
@@ -128,7 +131,7 @@ export function useTurnQueueHistory(input: Input) {
     currentTurnKey,
     fetchPreviousSteps,
     hasPreviousSteps,
-    historyItemsCount: historyItems.length,
+    historyItemsCount: historyItems.length + visiblePendingTurns.length,
     isFetchingPreviousSteps,
     steps,
   };

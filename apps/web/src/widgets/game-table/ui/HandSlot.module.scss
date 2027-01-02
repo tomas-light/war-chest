@@ -1,12 +1,7 @@
 .handCoinButton {
-  width: 52px;
-  height: 52px;
-}
-
-.handCoinButton {
   display: grid;
   padding: 0;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
@@ -22,22 +17,12 @@
 .handCoinButton:hover,
 .handCoinButton:focus-visible,
 .handCoinButton[aria-pressed='true'] {
-  border-color: var(--wc-color-cyan);
   box-shadow: 0 0 12px rgb(21 217 237 / 34%);
-  outline: none;
+  outline: 2px solid var(--wc-color-cyan);
+  outline-offset: 1px;
 }
 
 .emptyHandSlot {
-  height: 52px;
-}
-
-@media (width <= 620px) {
-  .handCoinButton {
-    width: 40px;
-    height: 40px;
-  }
-
-  .emptyHandSlot {
-    height: 40px;
-  }
+  border-radius: 50%;
+  object-fit: contain;
 }

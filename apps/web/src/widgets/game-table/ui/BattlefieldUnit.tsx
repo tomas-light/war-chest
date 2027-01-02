@@ -11,8 +11,8 @@ type Props = Pick<
   ComponentProps<typeof BattlefieldBoard>,
   | 'battlefield'
   | 'format'
-  | 'movableUnitIds'
-  | 'onMoveUnitClick'
+  | 'unitSelection'
+  | 'onUnitClick'
   | 'perspective'
   | 'players'
   | 'selectedUnitId'
@@ -23,8 +23,8 @@ type Props = Pick<
 export function BattlefieldUnit(props: Props) {
   const {
     format,
-    movableUnitIds,
-    onMoveUnitClick,
+    unitSelection,
+    onUnitClick,
     perspective,
     players,
     selectedUnitId,
@@ -34,6 +34,11 @@ export function BattlefieldUnit(props: Props) {
   const { t } = useTranslation('widgets/game-table', {
     keyPrefix: 'BattlefieldBoard',
   });
+  const { t: tUnit } = useTranslation('entities/game-assets', {
+    keyPrefix: 'units',
+  });
+
+  const unitName = tUnit(unit.unitId);
   const isFlipped = perspective === 'black';
 
   const point = projectBattlefieldCell(unit.cellId, format, isFlipped);
@@ -51,20 +56,20 @@ export function BattlefieldUnit(props: Props) {
       style={{ left: `${point.x}%`, top: `${point.y}%` }}
     >
       <UnitToken
-        alt={t('unit', { cellId: unit.cellId, unit: unit.unitId })}
+        alt={t('unit', { cellId: unit.cellId, unit: unitName })}
         className={classes.battlefieldUnitToken}
         color={color}
         unit={unit.unitId}
       />
-      {movableUnitIds?.includes(unit.id) && onMoveUnitClick && (
+      {unitSelection?.unitIds.includes(unit.id) && onUnitClick && (
         <button
-          aria-label={t('selectMoveUnit', {
+          aria-label={t(`selectUnit.${unitSelection.action}`, {
             cellId: unit.cellId,
-            unit: unit.unitId,
+            unit: unitName,
           })}
           aria-pressed={selectedUnitId === unit.id}
           className={classes.unitSelection}
-          onClick={(event) => onMoveUnitClick(unit.id, event.currentTarget)}
+          onClick={(event) => onUnitClick(unit.id, event.currentTarget)}
           type="button"
         />
       )}

@@ -8,6 +8,7 @@ import { KnightStrategy } from './unitActionStrategies/KnightStrategy.js';
 import { LancerStrategy } from './unitActionStrategies/LancerStrategy.js';
 import { LightCavalryStrategy } from './unitActionStrategies/LightCavalryStrategy.js';
 import { MarshalStrategy } from './unitActionStrategies/MarshalStrategy.js';
+import { MercenaryStrategy } from './unitActionStrategies/MercenaryStrategy.js';
 import { PikemanStrategy } from './unitActionStrategies/PikemanStrategy.js';
 import { RoyalGuardStrategy } from './unitActionStrategies/RoyalGuardStrategy.js';
 import { ScoutStrategy } from './unitActionStrategies/ScoutStrategy.js';
@@ -16,9 +17,7 @@ import { SwordsmanStrategy } from './unitActionStrategies/SwordsmanStrategy.js';
 import { WarriorPriestStrategy } from './unitActionStrategies/WarriorPriestStrategy.js';
 import type { UnitId } from './UnitId.js';
 
-const UNIT_ACTION_STRATEGIES: Readonly<
-  Partial<Record<UnitId, StandardUnitStrategy>>
-> = {
+const UNIT_ACTION_STRATEGIES: Readonly<Record<UnitId, StandardUnitStrategy>> = {
   archer: new ArcherStrategy(),
   berserker: new BerserkerStrategy(),
   cavalry: new CavalryStrategy(),
@@ -29,6 +28,7 @@ const UNIT_ACTION_STRATEGIES: Readonly<
   lancer: new LancerStrategy(),
   lightCavalry: new LightCavalryStrategy(),
   marshal: new MarshalStrategy(),
+  mercenary: new MercenaryStrategy(),
   pikeman: new PikemanStrategy(),
   royalGuard: new RoyalGuardStrategy(),
   scout: new ScoutStrategy(),
@@ -36,8 +36,6 @@ const UNIT_ACTION_STRATEGIES: Readonly<
   warriorPriest: new WarriorPriestStrategy(),
 };
 
-export function getUnitActionStrategy(
-  unitId: UnitId
-): StandardUnitStrategy | null {
-  return UNIT_ACTION_STRATEGIES[unitId] ?? null;
+export function getUnitActionStrategy(unitId: UnitId): StandardUnitStrategy {
+  return UNIT_ACTION_STRATEGIES[unitId];
 }

@@ -254,7 +254,7 @@ export interface GameEventsResponse {
 }
 
 export interface GameTurnHistoryItem {
-  action: 'deploy' | 'move' | 'pass' | 'recruit' | 'tactic';
+  action: TurnAction['type'] | 'pass';
   playerId: string;
   sequence: number;
 }
@@ -283,7 +283,10 @@ export interface GameSyncMessage {
 }
 
 export interface GameCommandMessage {
-  command: GameCommandData;
+  command: Exclude<
+    GameCommandData,
+    { type: 'FinishGame' | 'PerformTurnAction' | 'TestMove' }
+  >;
   commandId: string;
   expectedVersion: number;
   gameId: string;

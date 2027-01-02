@@ -46,12 +46,8 @@ export function createGameSessionStore() {
       set({ playerProfiles: players });
     },
     viewHistoricalState(view) {
-      set((state) => ({
-        viewedState:
-          view.lastEventSequence === state.liveState?.lastEventSequence
-            ? state.liveState
-            : view,
-      }));
+      // Keep a selected turn pinned even when it is currently the latest one.
+      set({ viewedState: view });
     },
     viewLiveState() {
       set((state) => ({ viewedState: state.liveState }));

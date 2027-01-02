@@ -67,6 +67,7 @@
   line-height: 32px;
 }
 
+.coordinates[data-action='capture'],
 .coordinates[data-action='deploy'] {
   font-size: 18px;
   line-height: 24px;
@@ -83,7 +84,7 @@
 .close {
   width: 44px;
   height: 44px;
-  display: none;
+  display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
@@ -110,7 +111,20 @@
 }
 
 .view {
-  display: none;
+  width: 100%;
+  min-height: 44px;
+  display: block;
+  white-space: normal;
+}
+
+@media (width > 620px) {
+  .card[data-touch='false'] {
+    .close,
+    .view,
+    .result[data-action='capture'] {
+      display: none;
+    }
+  }
 }
 
 .loading {
@@ -135,17 +149,6 @@
     font-family: var(--wc-font-body);
     font-size: 16px;
     letter-spacing: 0.035em;
-  }
-
-  .close {
-    display: flex;
-  }
-
-  .view {
-    width: 100%;
-    min-height: 44px;
-    display: block;
-    white-space: normal;
   }
 }
 

@@ -146,7 +146,7 @@ export interface TurnActionPerformedEventData extends EventMetadata {
     battlefield: BattlefieldState;
     coin: GameCoin;
     moveNumber: number;
-    nextPlayerId: string;
+    nextPlayerId: string | null;
     playerId: string;
   };
   type: 'TurnActionPerformed';

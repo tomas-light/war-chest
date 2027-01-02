@@ -7,6 +7,7 @@ import { gameTurnDrafts } from '@war-chest/database';
 import { previewTurnAction } from '@war-chest/game-engine';
 import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { saveTurnDraft } from '../gameRepository/saveTurnDraft.js';
 import { getAuthenticatedUserId, parseGameId } from './gameRouteRequest.js';
 import {
   sendGameNotFound,
@@ -121,49 +122,26 @@ export function registerTurnDraftRoutes(app: FastifyInstance): void {
       return sendDraftConflict(reply);
     }
 
-    const [previousDraft] = await database
-      .select()
-      .from(gameTurnDrafts)
-      .where(eq(gameTurnDrafts.gameId, gameId));
-    const reusableDraft =
-      previousDraft?.playerId === userId &&
-      previousDraft.baseVersion === body.data.expectedVersion
-        ? previousDraft
-        : undefined;
-    const id = reusableDraft?.id ?? crypto.randomUUID();
-    const revision = (reusableDraft?.revision ?? 0) + 1;
+    const saved = await saveTurnDraft(database, {
+      action: body.data.action,
+      baseVersion: body.data.expectedVersion,
+      coinIndex: body.data.coinIndex,
+      gameId,
+      playerId: userId,
+    });
 
-    await database
-      .insert(gameTurnDrafts)
-      .values({
-        action: body.data.action,
-        baseVersion: body.data.expectedVersion,
-        coinIndex: body.data.coinIndex,
-        gameId,
-        id,
-        playerId: userId,
-        revision,
-      })
-      .onConflictDoUpdate({
-        target: gameTurnDrafts.gameId,
-        set: {
-          action: body.data.action,
-          baseVersion: body.data.expectedVersion,
-          coinIndex: body.data.coinIndex,
-          id,
-          playerId: userId,
-          revision,
-        },
-      });
+    if (saved === null) {
+      return sendDraftConflict(reply);
+    }
 
     return reply.send({
       draft: {
         action: body.data.action,
         baseVersion: body.data.expectedVersion,
         coinIndex: body.data.coinIndex,
-        id,
+        id: saved.id,
         projectedBattlefield,
-        revision,
+        revision: saved.revision,
       },
     });
   }
@@ -249,22 +227,11 @@ export function registerTurnDraftRoutes(app: FastifyInstance): void {
         type: 'PerformTurnAction',
       },
       commandId: body.data.commandId,
+      draft: { id: storedDraft.id, revision: storedDraft.revision },
       expectedVersion: body.data.expectedVersion,
       gameId,
       userId,
     });
-
-    if (result.status === 'saved' || result.status === 'duplicateCommand') {
-      await database
-        .delete(gameTurnDrafts)
-        .where(
-          and(
-            eq(gameTurnDrafts.gameId, gameId),
-            eq(gameTurnDrafts.id, storedDraft.id),
-            eq(gameTurnDrafts.revision, storedDraft.revision)
-          )
-        );
-    }
 
     return sendMutationResult({ gameId, gameService, reply, result, userId });
   }

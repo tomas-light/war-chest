@@ -7,6 +7,7 @@ import type {
   PassTurnRequest,
   StartGameRequest,
 } from '@war-chest/api-contracts';
+import gameAssets from '../../../src/entities/game-assets/i18n/ru.json' with { type: 'json' };
 
 const FIRST_PLAYER_ID = '10000000-0000-4000-8000-000000000001';
 const SECOND_PLAYER_ID = '10000000-0000-4000-8000-000000000002';
@@ -273,7 +274,9 @@ test('recruits, deploys and moves through private drafts in fake API', async ({
   ).toHaveCount(0);
 
   const deployedToken = deployPage.getByRole('img', {
-    name: new RegExp(`^${deployOpportunity.unitId} на клетке `),
+    name: new RegExp(
+      `^${gameAssets.units[deployOpportunity.unitId]} на клетке `
+    ),
   });
   await expect(deployedToken).toBeVisible();
   await expectFieldTokenSize(targetCell, deployedToken);
@@ -416,8 +419,7 @@ test('recruits, deploys and moves through private drafts in fake API', async ({
   await expect(
     observingPage
       .getByRole('img', {
-        name: `Открытый жетон ${movementOpportunity.unitId}`,
-        exact: true,
+        name: `Открытый жетон ${gameAssets.units[movementOpportunity.unitId]} ·`,
       })
       .last()
   ).toBeVisible();
@@ -504,7 +506,7 @@ test('recruits, deploys and moves through private drafts in fake API', async ({
     await expect(
       movePage.getByRole('button', { name: /^(Жетон |Королевский жетон )/ })
     ).toHaveCount(0);
-    await expect(movePage.getByText('СЕЙЧАС', { exact: true })).toBeVisible();
+    await expect(queue.locator('[data-state="review"]')).toBeVisible();
     await movePage.screenshot({
       path: `test-results/history-review-${width}.png`,
       fullPage: true,
@@ -514,7 +516,7 @@ test('recruits, deploys and moves through private drafts in fake API', async ({
       .focus();
     await movePage.keyboard.press('Enter');
     await expect(movingUnit).toHaveAttribute('data-cell-id', destinationCell);
-    await expect(movePage.getByText('СЕЙЧАС', { exact: true })).toHaveCount(0);
+    await expect(queue.locator('[data-state="idle"]')).toBeVisible();
   }
 
   await movePage.setViewportSize({ height: 900, width: 1440 });
@@ -556,7 +558,7 @@ test('recruits, deploys and moves through private drafts in fake API', async ({
     .getByRole('button', { name: 'Проиграть историю до текущего хода' })
     .click();
   await expect(movingUnit).toHaveAttribute('data-cell-id', destinationCell);
-  await expect(movePage.getByText('СЕЙЧАС', { exact: true })).toHaveCount(0);
+  await expect(queue.locator('[data-state="idle"]')).toBeVisible();
 
   async function chooseMovement(): Promise<void> {
     await movePage
@@ -569,7 +571,7 @@ test('recruits, deploys and moves through private drafts in fake API', async ({
       .getByRole('button', { name: 'Движение', exact: true })
       .click();
     const unitButton = movePage.getByRole('button', {
-      name: `Переместить ${movementOpportunity.unitId} с клетки ${movementOpportunity.from}`,
+      name: `Переместить отряд «${gameAssets.units[movementOpportunity.unitId]}» с клетки ${movementOpportunity.from}`,
       exact: true,
     });
     await expect(unitButton).toHaveAttribute('aria-pressed', 'true');
@@ -587,12 +589,13 @@ test('recruits, deploys and moves through private drafts in fake API', async ({
       .first()
       .click();
     await currentPage.getByRole('button', { name: 'Нанять' }).click();
+    const selection = currentPage.getByRole('region', {
+      name: 'Выбор цели действия',
+    });
+    await expect(selection).toContainText('Выберите жетон для найма');
     await expect(
-      currentPage.getByRole('button', { name: 'Отменить выбор' })
+      selection.getByRole('button', { name: 'Отменить выбор' })
     ).toBeVisible();
-    await expect(
-      currentPage.getByRole('region', { name: 'Выбор цели действия' })
-    ).toHaveCount(0);
     await currentPage
       .getByRole('button', { name: /^Нанять:/ })
       .first()

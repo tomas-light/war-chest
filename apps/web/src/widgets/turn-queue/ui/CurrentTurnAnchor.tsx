@@ -12,10 +12,11 @@ import classes from './CurrentTurnAnchor.module.scss';
 
 interface Props {
   error?: string | null;
-  onPause(this: void): void;
-  onPlay(this: void): void;
-  onReturnToLive(this: void): void;
-  onRetry(this: void): void;
+  finished?: boolean;
+  onPause?(this: void): void;
+  onPlay?(this: void): void;
+  onReturnToLive?(this: void): void;
+  onRetry?(this: void): void;
   profile: LobbyGamePlayer;
   status: 'idle' | 'review' | 'loading' | 'playing' | 'paused' | 'error';
   turnNumber: number;
@@ -25,6 +26,7 @@ interface Props {
 export function CurrentTurnAnchor(props: Props) {
   const {
     error,
+    finished = false,
     onPause,
     onPlay,
     onReturnToLive,
@@ -37,6 +39,14 @@ export function CurrentTurnAnchor(props: Props) {
   const { t } = useTranslation('widgets/turn-queue', {
     keyPrefix: 'CurrentTurnAnchor',
   });
+
+  const { t: getTurnLabel } = useTranslation('widgets/turn-queue', {
+    keyPrefix: 'TurnQueue',
+  });
+
+  const avatarLabel = finished
+    ? profile.displayName
+    : getTurnLabel('summary.current.turn', { playerName: profile.displayName });
 
   let controls = PLAY;
   let label = t('play');
@@ -62,13 +72,20 @@ export function CurrentTurnAnchor(props: Props) {
 
   return (
     <div className={classes.anchor} data-state={status}>
-      <strong className={classes.label}>{t('now')}</strong>
+      <strong className={classes.label}>
+        {finished ? t('result') : t('now')}
+      </strong>
 
-      <span className={classes.avatar}>
+      <span
+        className={classes.avatar}
+        role="img"
+        aria-label={avatarLabel}
+        title={avatarLabel}
+      >
         <UserAvatar size="medium" user={profile} />
       </span>
 
-      {status === 'loading' ? (
+      {status === 'idle' ? null : status === 'loading' ? (
         <span aria-hidden="true" className={classes.loading}>
           <img alt="" src={LOADING} />
         </span>

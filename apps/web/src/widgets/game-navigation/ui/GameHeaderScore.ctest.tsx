@@ -24,7 +24,11 @@ for (const variant of [
     const firstTeam = header.locator('[data-team]').first();
     let expectedTeam = 'white';
 
-    if (variant === 'DuelBlack' || variant === 'TeamBlack') {
+    if (
+      variant === 'DuelBlack' ||
+      variant === 'TeamBlack' ||
+      variant === 'Spectator'
+    ) {
       expectedTeam = 'black';
     }
 
@@ -41,41 +45,63 @@ for (const variant of [
   });
 }
 
-test('teammates switch independently with keyboard focus and keep the team score', async ({
+test('team score shows both pairs of avatars without player switches', async ({
   page,
 }) => {
   await page.goto(
     '/?story=widgets/game-navigation/ui/GameHeaderScore/TeamWhite'
   );
+
   const header = page.locator('header').first();
   const white = header.locator('[data-team="white"]');
   const black = header.locator('[data-team="black"]');
-  const originalScore = await white.getByRole('status').textContent();
-  await expect(white.getByText('Ирина', { exact: true })).toBeVisible();
-  await expect(black.getByText('Алексей', { exact: true })).toBeVisible();
-  await expect(
-    black.getByRole('img', { name: 'Инициатива', exact: true })
-  ).toBeVisible();
-  const switchWhite = white.getByRole('button');
-  await switchWhite.focus();
-  await expect(switchWhite.locator('span')).toHaveCSS('outline-style', 'solid');
-  const iconBounds = await switchWhite.locator('img').boundingBox();
-  expect(iconBounds?.width).toBe(24);
-  expect(iconBounds?.height).toBe(24);
-  await header.screenshot({ path: 'test-results/game-header-team-focus.png' });
-  await page.keyboard.press('Enter');
-  await expect(switchWhite).toBeFocused();
-  await expect(white.getByText('Марина', { exact: true })).toBeVisible();
-  await expect(black.getByText('Алексей', { exact: true })).toBeVisible();
-  await expect(white.getByRole('status')).toHaveText(originalScore ?? '');
-  await black.getByRole('button').click();
-  await expect(black.getByText('Дмитрий', { exact: true })).toBeVisible();
-  await expect(
-    black.getByRole('img', { name: 'Инициатива', exact: true })
-  ).toHaveCount(0);
-  await expect(white.getByText('Марина', { exact: true })).toBeVisible();
-  await black.getByRole('button').click();
-  await expect(black.getByText('Алексей', { exact: true })).toBeVisible();
+
+  await expect(white.getByRole('img', { name: /Марина/ })).toBeVisible();
+  await expect(white.getByRole('img', { name: /Ирина/ })).toBeVisible();
+  await expect(black.getByRole('img', { name: /Алексей/ })).toBeVisible();
+  await expect(black.getByRole('img', { name: /Дмитрий/ })).toBeVisible();
+  await expect(header.locator('[data-team] button')).toHaveCount(0);
+  await expect(header.getByRole('img', { name: 'Инициатива' })).toHaveCount(0);
+});
+
+test('synchronization details open on hover and keyboard focus and close on Escape', async ({
+  page,
+}) => {
+  await page.goto(
+    '/?story=widgets/game-navigation/ui/GameHeaderScore/DuelWhite'
+  );
+
+  const indicator = page.getByRole('button', { name: 'ready' });
+  const tooltip = page.getByRole('tooltip');
+
+  await indicator.hover();
+  await expect(tooltip).toHaveText('ready');
+  await page.mouse.move(0, 200);
+  await expect(tooltip).toBeHidden();
+  await page.getByRole('button', { name: 'Назад в лобби' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(indicator).toBeFocused();
+  await expect(tooltip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toBeHidden();
+});
+
+test.describe('touch synchronization details', () => {
+  test.use({ hasTouch: true, viewport: { height: 640, width: 320 } });
+
+  test('a tap opens details within a narrow screen and a second tap dismisses them', async ({
+    page,
+  }) => {
+    await page.goto(
+      '/?story=widgets/game-navigation/ui/GameHeaderScore/TeamBlack'
+    );
+
+    await page.getByRole('button', { name: 'ready' }).tap();
+    const tooltip = page.getByRole('tooltip');
+    await expect(tooltip).toBeInViewport({ ratio: 1 });
+    await tooltip.tap();
+    await expect(tooltip).toBeHidden();
+  });
 });
 
 for (const variant of ['DuelWhite', 'TeamWhite']) {
@@ -94,12 +120,15 @@ for (const variant of ['DuelWhite', 'TeamWhite']) {
       const bounds = await header.boundingBox();
       expect(bounds?.width).toBeLessThanOrEqual(width);
       if (width > 760) {
-        expect(bounds?.height).toBe(68);
+        expect(bounds?.height).toBe(69);
         await expect(
           header.locator('[data-team] [title]').first()
         ).toBeVisible();
       } else {
-        expect(bounds?.height).toBe(64);
+        expect(bounds?.height).toBe(63);
+        await expect(
+          header.getByRole('img', { name: /Аватар пользователя/ })
+        ).toHaveCount(0);
       }
       expect(
         await header
@@ -146,14 +175,15 @@ for (const variant of ['DuelWhite', 'TeamWhite']) {
   });
 }
 
-test('missing profiles retain player placeholders and working switches', async ({
+test('missing profiles retain a labelled avatar for every seat', async ({
   page,
 }) => {
   await page.goto(
     '/?story=widgets/game-navigation/ui/GameHeaderScore/MissingProfiles'
   );
-  const header = page.locator('header').first();
-  await expect(header.getByText('Игрок 1', { exact: true })).toBeVisible();
-  await header.locator('[data-team="white"]').getByRole('button').click();
-  await expect(header.getByText('Игрок 2', { exact: true })).toBeVisible();
+
+  const white = page.locator('header [data-team="white"]');
+
+  await expect(white.getByRole('img', { name: /Игрок 1/ })).toBeVisible();
+  await expect(white.getByRole('img', { name: /Игрок 2/ })).toBeVisible();
 });

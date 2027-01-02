@@ -1,14 +1,13 @@
 .step {
   position: absolute;
-  left: 0;
-  width: 48px;
-  height: 48px;
+  width: var(--queue-avatar, 48px);
+  height: var(--queue-avatar, 48px);
 }
 
 .avatarButton {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: var(--queue-avatar, 48px);
+  height: var(--queue-avatar, 48px);
   display: grid;
   padding: 0;
   border: 1px solid var(--wc-color-brass);
@@ -23,8 +22,8 @@
 }
 
 .avatarButton > span:first-child {
-  width: 40px;
-  height: 40px;
+  width: calc(var(--queue-avatar, 48px) * 0.8333);
+  height: calc(var(--queue-avatar, 48px) * 0.8333);
 }
 
 .step[data-state='current'] .avatarButton {
@@ -61,8 +60,8 @@
   position: absolute;
   top: 0;
   right: 0;
-  width: 22px;
-  height: 22px;
+  width: calc(var(--queue-avatar, 48px) * 0.46);
+  height: calc(var(--queue-avatar, 48px) * 0.46);
   display: grid;
   border-radius: 50%;
   background: var(--wc-color-ink);
@@ -80,15 +79,15 @@
 
 .avatarButton:focus-visible {
   outline: 2px solid var(--wc-color-cyan-soft);
-  outline-offset: 3px;
+  outline-offset: -2px;
 }
 
 .actionBadge {
   position: absolute;
   right: -1px;
   bottom: -1px;
-  width: 22px;
-  height: 22px;
+  width: calc(var(--queue-avatar, 48px) * 0.46);
+  height: calc(var(--queue-avatar, 48px) * 0.46);
   display: grid;
   overflow: hidden;
   border-radius: 50%;
@@ -97,8 +96,8 @@
 }
 
 .actionBadge img {
-  width: 18px;
-  height: 18px;
+  width: 82%;
+  height: 82%;
   object-fit: contain;
 }
 

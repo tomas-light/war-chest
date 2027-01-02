@@ -18,12 +18,57 @@ test('opens and toggles the action wheel from a hand coin', async ({
   await expect(page.getByRole('button', { name: 'Пас' })).toHaveCount(0);
 });
 
+for (const story of ['DuelWhitePlayer', 'DuelRoyalWheel']) {
+  test(`keeps an even inset around the selected hand token after resizing in ${story}`, async ({
+    page,
+  }) => {
+    await page.goto(`/?story=pages/active-game/ui/ActiveGameTable/${story}`);
+    const coin = page
+      .getByRole('button', { name: /жетон .+ 1$|королевский жетон 1$/i })
+      .first();
+    await coin.click();
+
+    const wheel = page.locator('[data-wheel="coin"]');
+    const hub = wheel.locator('[data-hub]');
+    const token = hub.locator(':scope > span > span');
+
+    for (const width of [390, 320, 760, 761, 902, 1440]) {
+      await page.setViewportSize({ height: 844, width });
+      const handSize = await coin.evaluate(
+        (element) => element.getBoundingClientRect().width
+      );
+
+      await expect
+        .poll(() =>
+          token.evaluate((element) => element.getBoundingClientRect().width)
+        )
+        .toBeCloseTo(handSize, 1);
+      await expect(wheel).toBeInViewport({ ratio: 1 });
+      const wheelBounds = await wheel.boundingBox();
+      const hubBounds = await hub.boundingBox();
+      const tokenBounds = await token.boundingBox();
+      if (!wheelBounds || !hubBounds || !tokenBounds) {
+        throw new Error('The wheel and its selected token must be visible.');
+      }
+
+      expect(hubBounds.x - wheelBounds.x).toBeCloseTo(100, 1);
+      expect(hubBounds.y - wheelBounds.y).toBeCloseTo(100, 1);
+      expect(wheelBounds.width - hubBounds.width).toBeCloseTo(200, 1);
+      expect(wheelBounds.height - hubBounds.height).toBeCloseTo(200, 1);
+      expect(tokenBounds.x - hubBounds.x).toBeCloseTo(8, 1);
+      expect(tokenBounds.y - hubBounds.y).toBeCloseTo(8, 1);
+      expect(hubBounds.width - tokenBounds.width).toBeCloseTo(16, 1);
+      expect(hubBounds.height - tokenBounds.height).toBeCloseTo(16, 1);
+    }
+  });
+}
+
 for (const variant of [
   {
     actionIds: [
+      'maneuver',
       'deploy',
       'reinforce',
-      'maneuver',
       'pass',
       'initiative',
       'recruit',
@@ -45,7 +90,7 @@ for (const variant of [
     story: 'DuelWheelFourSectors',
   },
   {
-    actionIds: ['deploy', 'reinforce', 'maneuver', 'pass', 'initiative'],
+    actionIds: ['maneuver', 'deploy', 'reinforce', 'pass', 'initiative'],
     coinLabel: /Жетон .+ [1-3]/,
     count: 5,
     story: 'DuelWheelFiveSectors',
@@ -178,7 +223,7 @@ test('keeps the five-sector wheel inside a narrow mobile viewport', async ({
   }
 });
 
-test('virtualizes a long turn history and reaches the current cycle', async ({
+test('virtualizes horizontal history and keeps the current player pinned while browsing', async ({
   page,
 }) => {
   await page.goto(
@@ -187,29 +232,30 @@ test('virtualizes a long turn history and reaches the current cycle', async ({
 
   const queue = page.getByRole('complementary', { name: 'Очередь ходов' });
   const list = queue.getByRole('list');
+  const current = queue.getByRole('img', { name: 'Сейчас ходит Марина' });
+  const latest = list.locator('[data-sequence="100"]');
 
-  await expect(list).toBeVisible();
-  expect(await queue.getByRole('listitem').count()).toBeLessThan(20);
-
-  await list.evaluate((element) => {
-    element.scrollTop = 0;
-  });
-
-  await expect(
-    queue.getByRole('button', { name: /спасовал/ }).first()
-  ).toBeVisible();
+  await expect(latest).toBeInViewport();
+  await expect(current).toBeInViewport();
+  const initialBounds = await current.boundingBox();
 
   await list.evaluate((element) => {
-    element.scrollTop = element.scrollHeight;
+    element.scrollLeft = 0;
   });
 
-  await expect(
-    queue.getByRole('button', { name: 'Сейчас ходит Марина' })
-  ).toBeVisible();
-  expect(await queue.getByRole('listitem').count()).toBeLessThan(20);
+  await expect(list.locator('[data-sequence="1"]')).toBeInViewport();
+  await expect(latest).toHaveCount(0);
+  expect(await list.getByRole('listitem').count()).toBeLessThan(20);
+  expect(await current.boundingBox()).toEqual(initialBounds);
+
+  await list.evaluate((element) => {
+    element.scrollLeft = element.scrollWidth;
+  });
+  await expect(latest).toBeInViewport();
+  expect(await list.getByRole('listitem').count()).toBeLessThan(20);
 });
 
-test('scrolls the queue to the active avatar when the turn changes', async ({
+test('returns to the newest history item when the turn changes', async ({
   page,
 }) => {
   await page.goto(
@@ -219,222 +265,139 @@ test('scrolls the queue to the active avatar when the turn changes', async ({
   const queue = page.getByRole('complementary', { name: 'Очередь ходов' });
   const list = queue.getByRole('list');
 
-  await expect(
-    queue.getByRole('button', { name: 'Сейчас ходит Марина' })
-  ).toBeInViewport();
-
+  await expect(list.locator('[data-sequence="20"]')).toBeInViewport();
   await list.evaluate((element) => {
-    element.scrollTop = 0;
+    element.scrollLeft = 0;
   });
-  await page.getByRole('button', { name: 'Передать ход' }).click();
-
-  await expect(
-    queue.getByRole('button', { name: 'Сейчас ходит Алексей' })
-  ).toBeInViewport();
-  expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(
-    0
-  );
-});
-
-test('animates the short queue when the active turn advances', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto(
-    '/?story=pages/active-game/ui/ActiveGameTable/DuelQueueShortTurnAdvance'
-  );
-
-  const queue = page.getByRole('complementary', { name: 'Очередь ходов' });
-  const list = queue.getByRole('list');
-  const initialScrollTop = await list.evaluate((element) => element.scrollTop);
-
-  await list.evaluate((element) => {
-    element.dataset.scrollSamples = '';
-    element.addEventListener('scroll', () => {
-      element.dataset.scrollSamples += `${element.scrollTop},`;
-    });
-  });
+  await expect(list.locator('[data-sequence="1"]')).toBeInViewport();
 
   await page.getByRole('button', { name: 'Передать ход' }).click();
 
-  await expect
-    .poll(() => list.evaluate((element) => element.scrollTop))
-    .toBeGreaterThan(initialScrollTop + 50);
-
-  const finalScrollTop = await list.evaluate((element) => element.scrollTop);
-  const scrollSamples = await list.evaluate((element) =>
-    (element.dataset.scrollSamples ?? '').split(',').filter(Boolean).map(Number)
-  );
-
-  expect(
-    scrollSamples.some(
-      (scrollTop) =>
-        scrollTop > initialScrollTop + 2 && scrollTop < finalScrollTop - 2
-    )
-  ).toBe(true);
+  await expect(list.locator('[data-sequence="21"]')).toBeInViewport();
   await expect(
-    queue.getByRole('button', { name: 'Сейчас ходит Алексей' })
-  ).toHaveCSS('transition-duration', /0\.36s/);
+    queue.getByRole('img', { name: 'Сейчас ходит Алексей' })
+  ).toBeInViewport();
 });
 
-test('keeps smooth scrolling when the history query rolls over after each turn', async ({
+for (const story of ['DuelQueueShortTurnAdvance', 'DuelQueueRollingHistory']) {
+  test(`${story} animates consecutive turns as history advances to the left`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(`/?story=pages/active-game/ui/ActiveGameTable/${story}`);
+
+    const list = page
+      .getByRole('complementary', { name: 'Очередь ходов' })
+      .getByRole('list');
+    const advance = page.getByRole('button', { name: 'Передать ход' });
+
+    await expect(list.locator('[data-sequence="4"]')).toBeInViewport();
+
+    for (const sequence of [5, 6]) {
+      const initialOffset = await list.evaluate((element) => {
+        element.dataset.scrollSamples = '';
+        element.addEventListener('scroll', recordOffset);
+        element.addEventListener(
+          'scrollend',
+          () => {
+            element.removeEventListener('scroll', recordOffset);
+          },
+          { once: true }
+        );
+
+        return element.scrollLeft;
+
+        function recordOffset() {
+          element.dataset.scrollSamples += `${element.scrollLeft},`;
+        }
+      });
+
+      await advance.click();
+
+      await expect
+        .poll(() =>
+          list.evaluate(
+            (element) =>
+              element.scrollWidth - element.clientWidth - element.scrollLeft
+          )
+        )
+        .toBe(0);
+      await expect(
+        list.locator(`[data-sequence="${sequence}"]`)
+      ).toBeInViewport({ ratio: 0.95 });
+      const { offset, samples } = await list.evaluate((element) => ({
+        offset: element.scrollLeft,
+        samples: (element.dataset.scrollSamples ?? '')
+          .split(',')
+          .filter(Boolean)
+          .map(Number),
+      }));
+
+      expect(offset).toBeGreaterThan(initialOffset + 40);
+      expect(
+        samples.some(
+          (sample) => sample > initialOffset + 2 && sample < offset - 2
+        )
+      ).toBe(true);
+    }
+  });
+}
+
+test('replaces a pending turn with its confirmed action without moving history', async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.setViewportSize({ height: 480, width: 320 });
-  await page.goto(
-    '/?story=pages/active-game/ui/ActiveGameTable/DuelQueueRollingHistory'
-  );
-
-  const queue = page.getByRole('complementary', { name: 'Очередь ходов' });
-  const list = queue.getByRole('list');
-  const advanceButton = page.getByRole('button', { name: 'Передать ход' });
-
-  await list.evaluate((element) => {
-    element.dataset.scrollEnds = '0';
-    element.addEventListener('scrollend', () => {
-      element.dataset.scrollEnds = String(
-        Number(element.dataset.scrollEnds) + 1
-      );
-    });
-  });
-
-  await advanceButton.click();
-  await expect
-    .poll(() => list.evaluate((element) => Number(element.dataset.scrollEnds)))
-    .toBeGreaterThan(0);
-
-  const firstScrollEndCount = await list.evaluate((element) =>
-    Number(element.dataset.scrollEnds)
-  );
-  const firstScrollTop = await list.evaluate((element) => element.scrollTop);
-
-  await list.evaluate((element) => {
-    element.dataset.scrollSamples = '';
-    element.addEventListener('scroll', () => {
-      element.dataset.scrollSamples += `${element.scrollTop},`;
-    });
-  });
-
-  await advanceButton.click();
-  await expect
-    .poll(() => list.evaluate((element) => Number(element.dataset.scrollEnds)))
-    .toBeGreaterThan(firstScrollEndCount);
-
-  const finalScrollTop = await list.evaluate((element) => element.scrollTop);
-  const scrollSamples = await list.evaluate((element) =>
-    (element.dataset.scrollSamples ?? '').split(',').filter(Boolean).map(Number)
-  );
-
-  expect(finalScrollTop).toBeGreaterThan(firstScrollTop + 40);
-  expect(
-    scrollSamples.some(
-      (scrollTop) =>
-        scrollTop > firstScrollTop + 2 && scrollTop < finalScrollTop - 2
-    )
-  ).toBe(true);
-  await expect(
-    queue.getByRole('button', { name: 'Сейчас ходит Марина' }).locator('..')
-  ).toHaveAttribute('aria-posinset', '5');
-});
-
-test('moves the next avatar upward before delayed history arrives', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(
     '/?story=pages/active-game/ui/ActiveGameTable/DuelQueueDelayedHistory'
   );
 
   const queue = page.getByRole('complementary', { name: 'Очередь ходов' });
   const list = queue.getByRole('list');
-  const upcomingAvatar = queue
-    .getByRole('button', { name: 'Следующий ход: Алексей' })
-    .first();
-  const initialAvatarBounds = await upcomingAvatar.boundingBox();
-  const initialScrollTop = await list.evaluate((element) => element.scrollTop);
-
-  expect(initialAvatarBounds).not.toBeNull();
-  if (initialAvatarBounds === null) {
-    return;
-  }
-
-  await list.evaluate((element) => {
-    element.dataset.positionSamples = '';
-    element.addEventListener('scroll', () => {
-      const currentAvatar = element.querySelector(
-        '[aria-label="Сейчас ходит Алексей"]'
-      );
-
-      if (currentAvatar !== null) {
-        element.dataset.positionSamples += `${currentAvatar.getBoundingClientRect().y},`;
-      }
-    });
-  });
 
   await page.getByRole('button', { name: 'Передать ход' }).click();
-  const currentAvatar = queue.getByRole('button', {
-    name: 'Сейчас ходит Алексей',
-  });
 
-  await expect
-    .poll(() => list.evaluate((element) => element.scrollTop))
-    .toBeGreaterThan(initialScrollTop + 50);
-  await expect(queue.getByRole('listitem')).toHaveCount(8);
-  await expect
-    .poll(async () => (await currentAvatar.boundingBox())?.y ?? 0)
-    .toBeLessThan(initialAvatarBounds.y - 40);
-
-  const avatarBoundsBeforeHistory = await currentAvatar.boundingBox();
-  const positionSamples = await list.evaluate((element) =>
-    (element.dataset.positionSamples ?? '')
-      .split(',')
-      .filter(Boolean)
-      .map(Number)
-  );
-
-  expect(
-    positionSamples.some(
-      (position) =>
-        position < initialAvatarBounds.y - 2 &&
-        position > (avatarBoundsBeforeHistory?.y ?? 0) + 2
-    )
-  ).toBe(true);
+  const pending = list.getByRole('button', { name: 'Ход завершён · Марина' });
+  await expect(list.getByRole('listitem')).toHaveCount(5);
+  await expect(
+    queue.getByRole('img', { name: 'Сейчас ходит Алексей' })
+  ).toBeInViewport();
+  await expect(pending).toBeInViewport({ ratio: 0.95 });
+  const before = await pending.boundingBox();
 
   await page.getByRole('button', { name: 'Загрузить историю' }).click();
-  await expect(
-    queue.getByRole('button', { name: 'Марина спасовал' }).last()
-  ).toBeVisible();
 
-  const avatarBoundsAfterHistory = await currentAvatar.boundingBox();
-
-  expect(avatarBoundsBeforeHistory).not.toBeNull();
-  expect(avatarBoundsAfterHistory).not.toBeNull();
-  if (avatarBoundsBeforeHistory !== null && avatarBoundsAfterHistory !== null) {
-    expect(
-      Math.abs(avatarBoundsAfterHistory.y - avatarBoundsBeforeHistory.y)
-    ).toBeLessThan(8);
+  const confirmed = list.locator('[data-sequence="5"]').getByRole('button');
+  await expect(confirmed).toHaveAccessibleName('Марина спасовал');
+  await expect(pending).toHaveCount(0);
+  await expect(list.getByRole('listitem')).toHaveCount(5);
+  const after = await confirmed.boundingBox();
+  expect(before).not.toBeNull();
+  expect(after).not.toBeNull();
+  if (before !== null && after !== null) {
+    expect(Math.abs(after.x - before.x)).toBeLessThan(5);
   }
 });
 
-test('keeps the active avatar visible after a turn on mobile', async ({
+test('keeps the current player and newest turn in view after resizing to mobile', async ({
   page,
 }) => {
-  await page.setViewportSize({ height: 640, width: 320 });
   await page.goto(
-    '/?story=pages/active-game/ui/ActiveGameTable/DuelQueueShortTurnAdvance'
+    '/?story=pages/active-game/ui/ActiveGameTable/DuelQueueTurnAdvance'
   );
 
   const queue = page.getByRole('complementary', { name: 'Очередь ходов' });
 
+  await expect(queue.locator('[data-sequence="20"]')).toBeInViewport();
+  await page.setViewportSize({ height: 640, width: 320 });
+  await expect(queue.locator('[data-sequence="20"]')).toBeInViewport({
+    ratio: 0.95,
+  });
   await page.getByRole('button', { name: 'Передать ход' }).click();
-
   await expect(
-    queue.getByRole('button', { name: 'Сейчас ходит Алексей' })
+    queue.getByRole('img', { name: 'Сейчас ходит Алексей' })
   ).toBeInViewport();
-  expect(
-    await queue.getByRole('list').evaluate((element) => element.scrollTop)
-  ).toBeGreaterThan(0);
+  await expect(queue.locator('[data-sequence="21"]')).toBeInViewport({
+    ratio: 0.95,
+  });
 });
 
 test('removes queue transitions when reduced motion is requested', async ({
@@ -446,88 +409,35 @@ test('removes queue transitions when reduced motion is requested', async ({
   );
 
   const queue = page.getByRole('complementary', { name: 'Очередь ходов' });
-
   await page.getByRole('button', { name: 'Передать ход' }).click();
 
-  await expect(
-    queue.getByRole('button', { name: 'Сейчас ходит Алексей' })
-  ).toHaveCSS('transition-duration', '0s');
-});
-
-test('shows the next round when the current coin is the last one', async ({
-  page,
-}) => {
-  await page.goto(
-    '/?story=pages/active-game/ui/ActiveGameTable/DuelQueueLastCoin'
-  );
-
-  const queue = page.getByRole('complementary', { name: 'Очередь ходов' });
-
-  await expect(queue.getByRole('listitem')).toHaveCount(5);
-  await expect(
-    queue.getByRole('button', { name: 'Сейчас ходит Марина' })
-  ).toBeVisible();
-  await expect(
-    queue.getByRole('button', { name: 'Следующий ход: Алексей' })
-  ).toHaveCount(3);
-  await expect(
-    queue.getByRole('button', { name: 'Следующий ход: Марина' })
-  ).toHaveCount(1);
-});
-
-test('shows the next round after the last turn of the current round', async ({
-  page,
-}) => {
-  await page.goto(
-    '/?story=pages/active-game/ui/ActiveGameTable/DuelQueueRoundBoundary'
-  );
-
-  const queue = page.getByRole('complementary', { name: 'Очередь ходов' });
-  const steps = queue.getByRole('listitem');
-
-  await expect(steps).toHaveCount(3);
-  await expect(steps.nth(0).getByRole('button')).toHaveAttribute(
-    'aria-label',
-    'Сейчас ходит Алексей'
-  );
-  await expect(steps.nth(1).getByRole('button')).toHaveAttribute(
-    'aria-label',
-    'Следующий ход: Марина'
-  );
-  await expect(steps.nth(2).getByRole('button')).toHaveAttribute(
-    'aria-label',
-    'Следующий ход: Алексей'
+  await expect(queue.locator('[data-sequence="5"] button')).toHaveCSS(
+    'transition-duration',
+    '0s'
   );
 });
 
-test('keeps consecutive turns in the queue until the current player returns', async ({
-  page,
-}) => {
-  await page.goto(
-    '/?story=pages/active-game/ui/ActiveGameTable/DuelQueueConsecutiveTurns'
-  );
+for (const { story, player } of [
+  { story: 'DuelQueueLastCoin', player: 'Марина' },
+  { story: 'DuelQueueRoundBoundary', player: 'Алексей' },
+  { story: 'DuelQueueConsecutiveTurns', player: 'Марина' },
+]) {
+  test(`${story} pins the current player without adding future turns to history`, async ({
+    page,
+  }) => {
+    await page.goto(`/?story=pages/active-game/ui/ActiveGameTable/${story}`);
 
-  const queue = page.getByRole('complementary', { name: 'Очередь ходов' });
-  const steps = queue.getByRole('listitem');
+    const queue = page.getByRole('complementary', { name: 'Очередь ходов' });
 
-  await expect(steps).toHaveCount(4);
-  await expect(steps.nth(0).getByRole('button')).toHaveAttribute(
-    'aria-label',
-    'Сейчас ходит Марина'
-  );
-  await expect(steps.nth(1).getByRole('button')).toHaveAttribute(
-    'aria-label',
-    'Следующий ход: Алексей'
-  );
-  await expect(steps.nth(2).getByRole('button')).toHaveAttribute(
-    'aria-label',
-    'Следующий ход: Алексей'
-  );
-  await expect(steps.nth(3).getByRole('button')).toHaveAttribute(
-    'aria-label',
-    'Следующий ход: Марина'
-  );
-});
+    await expect(
+      queue.getByRole('img', { name: `Сейчас ходит ${player}` })
+    ).toBeVisible();
+    await expect(queue.getByRole('listitem')).toHaveCount(0);
+    await expect(
+      queue.getByRole('button', { name: /Следующий ход/ })
+    ).toHaveCount(0);
+  });
+}
 
 test('renders all duel cells and keeps the white edge at the white player', async ({
   page,
@@ -612,9 +522,62 @@ test('rotates canonical cells for the black player without changing cell ids', a
   }
 });
 
-test('renders the complete team layout and mobile teammate switches', async ({
+for (const story of ['DuelWhitePlayer', 'TeamWhitePlayer']) {
+  test(`${story} keeps supplies beside the board on a narrow desktop`, async ({
+    page,
+  }) => {
+    await page.goto(`/?story=pages/active-game/ui/ActiveGameTable/${story}`);
+    const table = page.getByRole('region', { name: 'Игровое поле' });
+    const supply = table.locator(
+      '[data-current="true"] [data-resource="supply"]'
+    );
+    const coin = table.locator('[data-hand="player-one"] button').first();
+
+    await expect(supply).toBeVisible();
+    for (const viewport of [
+      { width: 761, height: 1024 },
+      { width: 902, height: 981 },
+      { width: 960, height: 768 },
+      { width: 961, height: 768 },
+      { width: 1024, height: 768 },
+    ]) {
+      await page.setViewportSize(viewport);
+
+      const rightEdge = await table
+        .getByRole('gridcell')
+        .evaluateAll((cells) =>
+          Math.max(...cells.map((cell) => cell.getBoundingClientRect().right))
+        );
+      const supplyBounds = await supply.boundingBox();
+
+      expect(supplyBounds?.x).toBeGreaterThan(rightEdge);
+      await expect(supply).toBeInViewport({ ratio: 1 });
+      await expect(coin).toBeInViewport({ ratio: 1 });
+    }
+  });
+}
+
+test('the hand scales between mobile and full desktop sizes', async ({
   page,
 }) => {
+  await page.goto(
+    '/?story=pages/active-game/ui/ActiveGameTable/DuelWhitePlayer'
+  );
+  const coin = page.locator('[data-hand="player-one"] button').first();
+  let previousWidth = 0;
+
+  for (const width of [760, 761, 902, 960, 1440]) {
+    await page.setViewportSize({ width, height: 981 });
+    const size = await coin.evaluate(
+      (element) => element.getBoundingClientRect().width
+    );
+
+    expect(size).toBeGreaterThan(previousWidth);
+    previousWidth = size;
+  }
+});
+
+test('renders all team battlefield cells and their zones', async ({ page }) => {
   await page.setViewportSize({ height: 1200, width: 390 });
   await page.goto(
     '/?story=pages/active-game/ui/ActiveGameTable/TeamWhitePlayer'
@@ -633,20 +596,92 @@ test('renders the complete team layout and mobile teammate switches', async ({
   await expect(
     page.locator('[role="gridcell"][data-kind="ground"][data-zone="team"]')
   ).toHaveCount(6);
-  const switchButtons = page.getByRole('button', {
-    name: 'Показать другого игрока команды',
+});
+
+for (const width of [1440, 390, 320]) {
+  test(`team table at ${width}px shows all players with only the viewer's hand exposed`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 900, width });
+    await page.goto(
+      '/?story=pages/active-game/ui/ActiveGameTable/TeamWhitePlayer'
+    );
+
+    const table = page.getByRole('region', { name: 'Игровое поле' });
+
+    await expect(table.getByRole('article')).toHaveCount(4);
+    for (const name of ['Марина', 'Алексей', 'Ирина', 'Дмитрий']) {
+      await expect(
+        table.getByRole('link', { name: `Открыть профиль игрока ${name}` })
+      ).toBeVisible();
+    }
+    await expect(
+      table.getByRole('button', { name: /Показать другого игрока/ })
+    ).toHaveCount(0);
+    await expect(table.getByRole('img', { name: 'Мешок жетонов' })).toHaveCount(
+      1
+    );
+    await expect(
+      table.getByRole('img', { name: 'Владелец инициативы' })
+    ).toHaveCount(1);
+    const coins = table.getByRole('button', {
+      name: /^(Жетон |Королевский жетон )/,
+    });
+
+    await expect(coins).toHaveCount(3);
+    await expect(table.locator('[data-hand="player-one"] button')).toHaveCount(
+      3
+    );
+    await expect(table.getByRole('region', { name: 'Снабжение' })).toHaveCount(
+      4
+    );
+    await expect(
+      table.getByRole('region', { name: /Сброс|Устранены/ })
+    ).toHaveCount(0);
   });
+}
 
-  await expect(switchButtons).toHaveCount(2);
-  const switchButtonBounds = await switchButtons.first().boundingBox();
-  expect(switchButtonBounds).not.toBeNull();
-  if (switchButtonBounds !== null) {
-    expect(switchButtonBounds.width).toBe(44);
-    expect(switchButtonBounds.height).toBe(44);
+test('a disconnected opponent has a readable status above their hand on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 640, width: 320 });
+  await page.goto(
+    '/?story=pages/active-game/ui/ActiveGameTable/TeamDisconnectedOpponent'
+  );
+
+  const opponent = page.getByRole('article', { name: /Алексей/ });
+  const status = opponent.getByText('Соединение потеряно');
+
+  await expect(status).toBeInViewport({ ratio: 1 });
+  const statusBounds = await status.boundingBox();
+  const handBounds = await opponent
+    .getByRole('group', { name: /Рука/ })
+    .boundingBox();
+
+  if (statusBounds === null || handBounds === null) {
+    throw new Error(
+      'Expected both the disconnected status and the hand to be visible.'
+    );
   }
+  expect(statusBounds.y + statusBounds.height).toBeLessThanOrEqual(
+    handBounds.y
+  );
+});
 
-  await switchButtons.first().click();
-  await expect(page.getByText('Дмитрий')).toBeVisible();
+test('spectators see only public resources and concealed hands', async ({
+  page,
+}) => {
+  await page.goto('/?story=pages/active-game/ui/ActiveGameTable/DuelSpectator');
+
+  const table = page.getByRole('region', { name: 'Игровое поле' });
+  await expect(table.getByRole('group', { name: /Рука/ })).toHaveCount(2);
+  await expect(table.getByRole('region', { name: 'Снабжение' })).toHaveCount(2);
+  await expect(table.getByRole('img', { name: 'Мешок жетонов' })).toHaveCount(
+    0
+  );
+  await expect(
+    table.getByRole('button', { name: /^(Жетон |Королевский жетон )/ })
+  ).toHaveCount(0);
 });
 
 test('resets the mobile battlefield view when switching to desktop', async ({

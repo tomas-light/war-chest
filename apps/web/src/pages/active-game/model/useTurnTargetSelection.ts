@@ -8,6 +8,7 @@ import {
   getUnitTacticOptions,
 } from '@war-chest/game-engine';
 import { type Dispatch, type SetStateAction, useState } from 'react';
+import type { UnitSelection } from '#/widgets/game-table';
 import type {
   SelectedCoin,
   SelectedManeuverUnit,
@@ -26,7 +27,7 @@ interface Result {
   currentSelectedCoin: SelectedCoin | null;
   deployCells: readonly CellId[] | undefined;
   moveCells: readonly CellId[] | undefined;
-  movableUnitIds: readonly string[] | undefined;
+  unitSelection: UnitSelection | undefined;
   recruitUnits: readonly UnitId[] | undefined;
   setSelectedCoin: Dispatch<SetStateAction<SelectedCoin | null>>;
   setSelectedManeuverUnit: Dispatch<
@@ -92,7 +93,7 @@ export function useTurnTargetSelection(options: Options): Result {
       : getTurnActionOptions(liveState, userId, targetSelection.coinIndex);
   const deployCells = getDeployCells();
   const recruitUnits = getRecruitUnits();
-  const movableUnitIds = getMovableUnitIds();
+  const unitSelection = getUnitSelection();
   const moveCells = getMoveCells();
 
   return {
@@ -100,7 +101,7 @@ export function useTurnTargetSelection(options: Options): Result {
     currentSelectedCoin,
     deployCells,
     moveCells,
-    movableUnitIds,
+    unitSelection,
     recruitUnits,
     setSelectedCoin,
     setSelectedManeuverUnit,
@@ -126,13 +127,32 @@ export function useTurnTargetSelection(options: Options): Result {
     return undefined;
   }
 
-  function getMovableUnitIds() {
-    if (targetSelection?.type === 'tactic') {
-      return tacticOptions?.moves.map((move) => move.battlefieldUnitId);
+  function getUnitSelection(): UnitSelection | undefined {
+    if (targetSelection?.type === 'tactic' && tacticOptions !== null) {
+      const options = [...tacticOptions.moves, ...tacticOptions.captures];
+
+      return {
+        action: 'tactic',
+        unitIds: [
+          ...new Set(options.map((option) => option.battlefieldUnitId)),
+        ],
+      };
     }
 
-    if (targetSelection?.type === 'move') {
-      return targetOptions?.moves.map((move) => move.battlefieldUnitId);
+    if (targetSelection?.type === 'capture' && targetOptions !== null) {
+      return {
+        action: 'capture',
+        unitIds: targetOptions.captures.map(
+          (capture) => capture.battlefieldUnitId
+        ),
+      };
+    }
+
+    if (targetSelection?.type === 'move' && targetOptions !== null) {
+      return {
+        action: 'move',
+        unitIds: targetOptions.moves.map((move) => move.battlefieldUnitId),
+      };
     }
 
     return undefined;

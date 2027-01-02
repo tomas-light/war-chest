@@ -12,7 +12,6 @@ import {
 } from '#/widgets/game-navigation';
 import { useGameRuntime } from '#/widgets/game-runtime';
 import { useActiveGameTurn } from '../model/useActiveGameTurn';
-import { ActiveGameActionPanels } from './ActiveGameActionPanels';
 import { ActiveGameActionWheels } from './ActiveGameActionWheels';
 import { ActiveGameStage } from './ActiveGameStage';
 import { GameError } from './GameError';
@@ -120,7 +119,6 @@ export function ActiveGamePage() {
         viewedState={viewedState}
       />
 
-      <ActiveGameActionPanels turn={turn} />
       <ActiveGameActionWheels
         gameId={gameId}
         onPassed={hydrateGame}
@@ -136,12 +134,20 @@ export function ActiveGamePage() {
       return undefined;
     }
 
+    const scoreView =
+      turn.activeDraft === null
+        ? activeGameView
+        : {
+            ...activeGameView,
+            battlefield: turn.activeDraft.projectedBattlefield,
+          };
+
     return (
       <GameHeaderScore
         key={gameId}
         playerProfiles={playerProfiles}
         userId={userId}
-        view={activeGameView}
+        view={scoreView}
       />
     );
   }

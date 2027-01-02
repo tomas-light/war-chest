@@ -4,6 +4,7 @@ import {
   gameEvents,
   gameParticipants,
   games,
+  gameTurnDrafts,
   processedCommands,
   users,
 } from '@war-chest/database';
@@ -12,6 +13,7 @@ import {
   type GameEventData,
   createGame,
   GAME_EVENT_VERSION,
+  getBattlefieldLayout,
 } from '@war-chest/game-engine';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
@@ -102,6 +104,128 @@ describeWithPostgreSql('GameRepository saveCommand', () => {
   afterAll(async () => {
     await driver.end();
   });
+
+  describe('confirming a winning capture', () => {
+    let gameId: string;
+    let draftId: string;
+
+    beforeEach(async () => {
+      const created = await repository.createGame({
+        commandId: CREATE_COMMAND_ID,
+        creatorUserId: FIRST_USER_ID,
+        event: DEFAULT_CREATE_GAME_EVENT,
+        requestHash: CREATE_REQUEST_HASH,
+      });
+      gameId = requireCreatedGameId(created);
+      draftId = crypto.randomUUID();
+      await database.insert(gameTurnDrafts).values({
+        action: {
+          type: 'capture',
+          battlefieldUnitId: 'scout-one',
+          cellId: 'D2',
+        },
+        baseVersion: 1,
+        coinIndex: 0,
+        gameId,
+        id: draftId,
+        playerId: FIRST_USER_ID,
+        revision: 2,
+      });
+    });
+
+    test('rejects confirmation if another tab has cancelled the draft', async () => {
+      await database.delete(gameTurnDrafts);
+
+      const result = await confirmCapture(2);
+
+      expect(result.status).toBe('versionConflict');
+      expect(await repository.loadEvents(gameId)).toHaveLength(1);
+    });
+
+    test('keeps the newer revision when an old confirmation arrives', async () => {
+      const result = await confirmCapture(1);
+      const [draft] = await database.select().from(gameTurnDrafts);
+
+      expect(result.status).toBe('versionConflict');
+      expect(draft?.revision).toBe(2);
+    });
+
+    test('consumes the confirmed revision when saving the winning events', async () => {
+      const result = await confirmCapture(2);
+
+      expect(result.status).toBe('saved');
+      expect(await database.select().from(gameTurnDrafts)).toHaveLength(0);
+    });
+
+    async function confirmCapture(revision: number) {
+      const controlledCells = new Set(['B1', 'A3', 'D2', 'D6', 'C4', 'B5']);
+      const points = getBattlefieldLayout('duel').cells.filter(
+        (cell) => cell.kind === 'controlPoint'
+      );
+
+      return repository.saveCommand({
+        commandId: GAME_COMMAND_ID,
+        commandType: 'PerformTurnAction',
+        draft: { id: draftId, revision },
+        events: [
+          {
+            payload: {
+              action: {
+                type: 'capture',
+                battlefieldUnitId: 'scout-one',
+                cellId: 'D2',
+              },
+              battlefield: {
+                controlPoints: points.map(({ cellId }) => ({
+                  cellId,
+                  fortified: false,
+                  ownerTeam: controlledCells.has(cellId) ? 'white' : null,
+                })),
+                playerResources: [FIRST_USER_ID, SECOND_USER_ID].map(
+                  (playerId) => ({
+                    bag: [],
+                    discard: [],
+                    eliminated: [],
+                    hand: [],
+                    playerId,
+                    supply: [],
+                  })
+                ),
+                round: 1,
+                units: [
+                  {
+                    bolstered: 0,
+                    cellId: 'D2',
+                    id: 'scout-one',
+                    ownerId: FIRST_USER_ID,
+                    unitId: 'scout',
+                  },
+                ],
+              },
+              coin: { kind: 'unit', unitId: 'scout' },
+              moveNumber: 1,
+              nextPlayerId: null,
+              playerId: FIRST_USER_ID,
+            },
+            sequence: 2,
+            type: 'TurnActionPerformed',
+            version: GAME_EVENT_VERSION,
+          },
+          {
+            payload: { winnerTeam: 'white' },
+            sequence: 3,
+            type: 'GameFinished',
+            version: GAME_EVENT_VERSION,
+          },
+        ],
+        expectedVersion: 1,
+        gameId,
+        requestHash: GAME_REQUEST_HASH,
+        userId: FIRST_USER_ID,
+      });
+    }
+  });
+
   test('saves events and SQL projections in the command transaction', async () => {
     const created = await repository.createGame({
       commandId: CREATE_COMMAND_ID,

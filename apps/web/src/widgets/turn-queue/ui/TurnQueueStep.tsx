@@ -1,6 +1,7 @@
 import type { LobbyGamePlayer } from '@war-chest/api-contracts';
 import { UserAvatar } from '#/entities/user';
 import draftBanIcon from '#/features/confirm-card-choice/assets/draftBanIcon.svg';
+import captureIcon from '#/features/game-actions/assets/captureIcon.png';
 import deployIcon from '#/features/game-actions/assets/deployIcon.png';
 import maneuverIcon from '#/features/game-actions/assets/maneuverIcon.png';
 import passIcon from '#/features/game-actions/assets/passIcon.png';
@@ -21,7 +22,8 @@ interface Props {
   step: QueueStep;
   summary: string;
   summaryController: ReturnType<typeof useQueueSummary>;
-  top: number;
+  horizontal: boolean;
+  offset: number;
 }
 
 export function TurnQueueStep(props: Props) {
@@ -35,7 +37,8 @@ export function TurnQueueStep(props: Props) {
     step,
     summary,
     summaryController,
-    top,
+    horizontal,
+    offset,
   } = props;
   const {
     closeHoveredSummary,
@@ -46,6 +49,7 @@ export function TurnQueueStep(props: Props) {
     summaryRef,
   } = summaryController;
 
+  const position = horizontal ? { left: offset } : { top: offset };
   const isOpen = openSummary?.step.key === step.key;
   let stepState: QueueStep['state'] | 'selected' = step.state;
   let ariaCurrent: 'step' | undefined = undefined;
@@ -63,9 +67,8 @@ export function TurnQueueStep(props: Props) {
       data-state={stepState}
       data-dragging={isDragging}
       data-sequence={step.sequence}
-
       role="listitem"
-      style={{ top: top }}
+      style={position}
     >
       <button
         aria-describedby={isOpen ? summaryId : undefined}
@@ -121,8 +124,18 @@ export function TurnQueueStep(props: Props) {
             text: summary,
           });
         }}
-        onMouseEnter={(event) => {
-          if (isDragging) {
+        onPointerMove={(event) => {
+          // A new history item can appear under a stationary cursor after confirmation.
+          if (
+            event.pointerType !== 'mouse' ||
+            event.buttons !== 0 ||
+            isDragging
+          ) {
+            return;
+          }
+
+          if (isOpen) {
+            summaryController.keepSummaryOpen();
             return;
           }
 
@@ -154,6 +167,10 @@ export function TurnQueueStep(props: Props) {
 }
 
 function getActionIcon(action: QueueStep['action']): string {
+  if (action === 'capture') {
+    return captureIcon;
+  }
+
   if (action === 'ban') {
     return draftBanIcon;
   }

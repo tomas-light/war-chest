@@ -7,6 +7,7 @@ import {
   getBattlefieldLayout,
 } from '@war-chest/game-engine';
 import { useTranslation } from '#/shared/i18n/useTranslation';
+import type { UnitSelection } from '../model/UnitSelection';
 import { useBattlefieldViewport } from '../model/useBattlefieldViewport';
 import { BattlefieldCell } from './BattlefieldCell';
 import { BattlefieldUnit } from './BattlefieldUnit';
@@ -17,10 +18,10 @@ interface Props {
   deployCells?: readonly CellId[];
   format: GameFormat;
   moveCells?: readonly CellId[];
-  movableUnitIds?: readonly string[];
+  unitSelection?: UnitSelection;
   onDeployCellClick?(this: void, cellId: CellId): void;
   onMoveCellClick?(this: void, cellId: CellId): void;
-  onMoveUnitClick?(
+  onUnitClick?(
     this: void,
     battlefieldUnitId: string,
     anchorElement: HTMLButtonElement
@@ -54,7 +55,11 @@ export function BattlefieldBoard(props: Props) {
   const layout = getBattlefieldLayout(format);
 
   return (
-    <section className={classes.boardSection}>
+    <section
+      className={classes.boardSection}
+      data-format={format}
+      data-zoomed={canZoomOut}
+    >
       <div
         className={classes.viewport}
         onPointerCancel={handlePointerEnd}

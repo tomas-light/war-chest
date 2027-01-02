@@ -11,7 +11,7 @@ import {
   GAME_EXPANSIONS,
   GAME_FORMATS,
 } from './GameSettings.js';
-import { isUnitTacticActionValid } from './isUnitTacticActionValid.js';
+import { isCompletedTurnActionValid } from './isCompletedTurnActionValid.js';
 import type { JsonValue } from './state.js';
 import { UNIT_IDS } from './UnitId.js';
 
@@ -35,34 +35,24 @@ const gameCoinSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('royal') }).strict(),
   z.object({ kind: z.literal('unit'), unitId: unitIdSchema }).strict(),
 ]);
+const unitManeuverSchema = z
+  .object({
+    battlefieldUnitId: z.string().min(1),
+    cellId: cellIdSchema,
+    type: z.enum(['capture', 'move']),
+  })
+  .strict();
 const turnActionSchema = z.discriminatedUnion('type', [
   z.object({ cellId: cellIdSchema, type: z.literal('deploy') }).strict(),
-  z
-    .object({
-      battlefieldUnitId: z.string().min(1),
-      cellId: cellIdSchema,
-      type: z.literal('move'),
-    })
-    .strict(),
+  unitManeuverSchema,
   z.object({ type: z.literal('recruit'), unitId: unitIdSchema }).strict(),
   z
     .object({
       type: z.literal('tactic'),
       unitId: unitIdSchema,
-      maneuvers: z.array(
-        z
-          .object({
-            battlefieldUnitId: z.string().min(1),
-            cellId: cellIdSchema,
-            type: z.literal('move'),
-          })
-          .strict()
-      ),
+      maneuvers: z.array(unitManeuverSchema),
     })
-    .strict()
-    .refine((action) => isUnitTacticActionValid(action, 'complete'), {
-      message: 'Invalid completed unit tactic.',
-    }),
+    .strict(),
 ]);
 const battlefieldSchema = z
   .object({
@@ -332,10 +322,13 @@ const gameEventDataSchema: z.ZodType<GameEventData> = z.discriminatedUnion(
             battlefield: battlefieldSchema,
             coin: gameCoinSchema,
             moveNumber: z.number().int().positive(),
-            nextPlayerId: z.string(),
+            nextPlayerId: z.string().nullable(),
             playerId: z.string(),
           })
-          .strict(),
+          .strict()
+          .refine(isCompletedTurnActionValid, {
+            message: 'Invalid completed turn action.',
+          }),
         type: z.literal('TurnActionPerformed'),
       })
       .strict(),

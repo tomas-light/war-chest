@@ -2,6 +2,12 @@
   "ActiveGameHeader": {
     "backToLobby": "Back to lobby",
     "finishedTitle": "Game finished",
+    "victory": "You won",
+    "defeat": "You lost",
+    "teamVictory": {
+      "white": "White team won",
+      "black": "Black team won"
+    },
     "gameLabel": "Game {{gameId}}",
     "gameTitle": "Game",
     "opponentSurrenderedTitle": "Opponent surrendered",
@@ -14,15 +20,20 @@
   "ActiveGamePage": {
     "cancelSelection": "Cancel selection",
     "cancelTurn": "Cancel turn",
+    "chooseCaptureUnit": "Choose a unit to take control of a location",
     "chooseDeployCell": "Choose a highlighted cell to deploy",
     "chooseMoveUnit": "Choose a highlighted unit to move",
     "chooseMoveCell": "Choose a highlighted adjacent cell",
+    "chooseRecruitUnit": "Choose a coin to recruit",
     "chooseTacticMoveCell": "Choose a highlighted cell",
     "confirmTurn": "Confirm turn",
     "connecting": "Connecting to the game table…",
     "draftDeploy": "Deploy to cell {{cellId}}",
+    "draftCapture": "Take control of {{cellId}}",
+    "draftWarriorPriestCapture": "Take control of {{cellId}}. The Warrior Priest’s extra draw is not yet available.",
     "draftMove": "Move {{from}} → {{to}}",
     "draftRecruit": "Recruit: {{unit}}",
+    "draftMercenaryRecruit": "Recruit Mercenary. The free maneuver is not yet available.",
     "draftTitle": "Turn draft",
     "chooseTacticUnit": "Choose a {{unit}} unit for maneuver {{number}} of {{total}}",
     "gameUnavailable": "The game state is unavailable.",

@@ -8,6 +8,7 @@ import {
 } from 'react';
 
 interface Options {
+  horizontal: boolean;
   onDragStart(this: void): void;
   onInteractionStart(this: void): void;
   onScrollUp(this: void): void;
@@ -16,9 +17,9 @@ interface Options {
 
 interface MouseDrag {
   hasMoved: boolean;
-  lastClientY: number;
+  lastPosition: number;
   pointerId: number;
-  startClientY: number;
+  startPosition: number;
 }
 
 interface ReleasePointerOptions {
@@ -29,8 +30,13 @@ interface ReleasePointerOptions {
 const DRAG_THRESHOLD_PX = 4;
 
 export function useQueueDrag(options: Options) {
-  const { onDragStart, onInteractionStart, onScrollUp, scrollElementRef } =
-    options;
+  const {
+    horizontal,
+    onDragStart,
+    onInteractionStart,
+    onScrollUp,
+    scrollElementRef,
+  } = options;
 
   const dragRef = useRef<MouseDrag | null>(null);
   const suppressClickRef = useRef(false);
@@ -69,11 +75,13 @@ export function useQueueDrag(options: Options) {
       return;
     }
 
+    const position = horizontal ? event.clientX : event.clientY;
+
     dragRef.current = {
       hasMoved: false,
-      lastClientY: event.clientY,
+      lastPosition: position,
       pointerId: event.pointerId,
-      startClientY: event.clientY,
+      startPosition: position,
     };
   }
 
@@ -94,8 +102,9 @@ export function useQueueDrag(options: Options) {
       return;
     }
 
+    const position = horizontal ? event.clientX : event.clientY;
     if (!drag.hasMoved) {
-      if (Math.abs(event.clientY - drag.startClientY) < DRAG_THRESHOLD_PX) {
+      if (Math.abs(position - drag.startPosition) < DRAG_THRESHOLD_PX) {
         return;
       }
 
@@ -106,12 +115,18 @@ export function useQueueDrag(options: Options) {
     }
 
     event.preventDefault();
-    scrollElement.scrollTop += drag.lastClientY - event.clientY;
-    if (event.clientY > drag.lastClientY) {
+    const offset = drag.lastPosition - position;
+    if (horizontal) {
+      scrollElement.scrollLeft += offset;
+    } else {
+      scrollElement.scrollTop += offset;
+    }
+
+    if (offset < 0) {
       onScrollUp();
     }
 
-    drag.lastClientY = event.clientY;
+    drag.lastPosition = position;
   }
 
   function handlePointerUp(event: PointerEvent<HTMLDivElement>): void {

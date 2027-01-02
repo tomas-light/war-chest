@@ -4,7 +4,8 @@ import type { TurnAction } from './command-data/TurnCommandData.js';
 import { cloneGameCoin } from './GameCoin.js';
 import { getTurnActionOptions } from './getTurnActionOptions.js';
 import { getUnitTacticOptions } from './getUnitTacticOptions.js';
-import type { GameState } from './state.js';
+import { resolveCapture } from './resolveCapture.js';
+import type { GameState, GameTeam } from './state.js';
 
 interface Input {
   action: TurnAction;
@@ -15,7 +16,8 @@ interface Input {
 
 export interface PerformTurnActionResult {
   battlefield: BattlefieldState;
-  nextPlayerId: string;
+  nextPlayerId: string | null;
+  winnerTeam: GameTeam | null;
 }
 
 export function performTurnAction(
@@ -84,6 +86,8 @@ export function performTurnAction(
 
   resources.hand.splice(coinIndex, 1);
 
+  let winnerTeam: GameTeam | null = null;
+
   if (action.type === 'recruit') {
     const supply = resources.supply.find(
       (item) => item.unitId === action.unitId
@@ -108,6 +112,23 @@ export function performTurnAction(
     }
 
     battlefield.units = tacticOptions.units;
+    battlefield.controlPoints = tacticOptions.controlPoints;
+    winnerTeam = tacticOptions.winnerTeam;
+    resources.discard.push({ coin: cloneGameCoin(selectedCoin), faceUp: true });
+  } else if (action.type === 'capture') {
+    const result = resolveCapture({
+      action,
+      captures: options.captures,
+      game: state,
+      playerId,
+    });
+
+    if (result === null) {
+      return null;
+    }
+
+    battlefield.controlPoints = result.controlPoints;
+    winnerTeam = result.winnerTeam;
     resources.discard.push({ coin: cloneGameCoin(selectedCoin), faceUp: true });
   } else if (action.type === 'move') {
     const unit = battlefield.units.find(
@@ -137,11 +158,15 @@ export function performTurnAction(
     });
   }
 
+  if (winnerTeam !== null) {
+    return { battlefield, nextPlayerId: null, winnerTeam };
+  }
+
   const nextPlayerId = advanceTurn({ battlefield, playerId, state });
 
   if (nextPlayerId === null) {
     return null;
   }
 
-  return { battlefield, nextPlayerId };
+  return { battlefield, nextPlayerId, winnerTeam };
 }
