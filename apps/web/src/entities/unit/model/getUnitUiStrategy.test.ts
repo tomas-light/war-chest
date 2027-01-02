@@ -17,7 +17,11 @@ describe('unit maneuver presentation', () => {
     ({ unitId, actions }) => {
       expect(
         getUnitUiStrategy(unitId)
-          .getManeuverActions({ canMove: true, canUseTactic: false })
+          .getManeuverActions({
+            canCapture: false,
+            canMove: true,
+            canUseTactic: false,
+          })
           .map((action) => action.id)
       ).toEqual(actions);
     }
@@ -25,6 +29,7 @@ describe('unit maneuver presentation', () => {
 
   test('keeps an unsupported attack disabled', () => {
     const actions = getUnitUiStrategy('cavalry').getManeuverActions({
+      canCapture: false,
       canMove: true,
       canUseTactic: true,
     });
@@ -34,8 +39,24 @@ describe('unit maneuver presentation', () => {
     );
   });
 
+  test.each([true, false])(
+    'sets capture availability to %s independently of movement',
+    (canCapture) => {
+      const actions = getUnitUiStrategy('footman').getManeuverActions({
+        canCapture,
+        canMove: !canCapture,
+        canUseTactic: false,
+      });
+
+      expect(actions.find((action) => action.id === 'capture')?.enabled).toBe(
+        canCapture
+      );
+    }
+  );
+
   test('uses the engine availability for movement', () => {
     const actions = getUnitUiStrategy('footman').getManeuverActions({
+      canCapture: false,
       canMove: false,
       canUseTactic: true,
     });
@@ -45,6 +66,7 @@ describe('unit maneuver presentation', () => {
 
   test('uses the engine availability for a tactic', () => {
     const actions = getUnitUiStrategy('footman').getManeuverActions({
+      canCapture: false,
       canMove: true,
       canUseTactic: false,
     });

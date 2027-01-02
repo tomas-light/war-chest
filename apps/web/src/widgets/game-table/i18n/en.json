@@ -10,10 +10,19 @@
   },
   "BattlefieldBoard": {
     "moveToCell": "Move to cell {{cellId}}",
-    "selectMoveUnit": "Move {{unit}} from cell {{cellId}}",
+    "selectUnit": {
+      "capture": "Control cell {{cellId}} with {{unit}}",
+      "move": "Move {{unit}} from cell {{cellId}}",
+      "tactic": "Choose {{unit}} on cell {{cellId}} for the tactic"
+    },
     "deployToCell": "Deploy to cell {{cellId}}",
     "cell": "Cell {{cellId}}",
     "controlPoint": "Control point on cell {{cellId}}",
+    "control": {
+      "black": "Controlled by the black team",
+      "neutral": "Neutral location",
+      "white": "Controlled by the white team"
+    },
     "resetZoom": "Reset board zoom",
     "unit": "{{unit}} on cell {{cellId}}",
     "zoomControls": "Game board zoom",

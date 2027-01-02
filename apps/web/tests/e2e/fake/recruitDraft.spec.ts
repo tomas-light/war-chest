@@ -274,7 +274,9 @@ test('recruits, deploys and moves through private drafts in fake API', async ({
   ).toHaveCount(0);
 
   const deployedToken = deployPage.getByRole('img', {
-    name: new RegExp(`^${deployOpportunity.unitId} на клетке `),
+    name: new RegExp(
+      `^${gameAssets.units[deployOpportunity.unitId]} на клетке `
+    ),
   });
   await expect(deployedToken).toBeVisible();
   await expectFieldTokenSize(targetCell, deployedToken);
@@ -569,7 +571,7 @@ test('recruits, deploys and moves through private drafts in fake API', async ({
       .getByRole('button', { name: 'Движение', exact: true })
       .click();
     const unitButton = movePage.getByRole('button', {
-      name: `Переместить ${movementOpportunity.unitId} с клетки ${movementOpportunity.from}`,
+      name: `Переместить отряд «${gameAssets.units[movementOpportunity.unitId]}» с клетки ${movementOpportunity.from}`,
       exact: true,
     });
     await expect(unitButton).toHaveAttribute('aria-pressed', 'true');

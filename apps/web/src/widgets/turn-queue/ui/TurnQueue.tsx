@@ -74,7 +74,9 @@ export function TurnQueue(props: Props) {
     view,
   });
   const isHistorical =
-    history !== undefined && history.sequence !== view.lastEventSequence;
+    history !== undefined &&
+    (history.status === 'review' ||
+      history.sequence !== view.lastEventSequence);
   const selectedStepIndex = steps.findIndex(
     (step) => isHistorical && step.sequence === history?.sequence
   );
@@ -282,6 +284,7 @@ export function TurnQueue(props: Props) {
                 <TurnHistoryDetail
                   eventSequence={view.lastEventSequence}
                   gameId={gameId}
+                  isTouch={openSummary.isTouch === true}
                   onClose={dismissSummary}
                   onView={onViewSummary}
                   profile={getProfile(openSummary.step.playerId)}

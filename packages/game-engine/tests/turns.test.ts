@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   type BattlefieldUnit,
   type GameCommandData,
+  type GameEventData,
   type GameState,
+  type GameView,
+  type GameViewBattlefieldState,
   type PerformTurnActionCommandData,
   applyEvent,
   createGame,
@@ -15,24 +18,10 @@ import {
   getUnitTacticOptions,
   parseGameEventData,
   previewTurnAction,
+  UNIT_IDS,
 } from '../src/index.js';
 
-const STANDARD_UNIT_IDS = [
-  'archer',
-  'berserker',
-  'cavalry',
-  'crossbowman',
-  'ensign',
-  'knight',
-  'lancer',
-  'lightCavalry',
-  'marshal',
-  'pikeman',
-  'royalGuard',
-  'scout',
-  'swordsman',
-  'warriorPriest',
-] as const;
+const STANDARD_UNIT_IDS = UNIT_IDS.filter((unitId) => unitId !== 'footman');
 
 describe('turn passing and round replenishment', () => {
   let state: GameState;
@@ -224,7 +213,6 @@ describe.each(STANDARD_UNIT_IDS)('recruiting and deploying %s', (unitId) => {
     ];
     resources.supply = [
       { count: 2, total: getUnitDefinition(unitId).tokenCount, unitId },
-      { count: 3, total: 5, unitId: 'mercenary' },
     ];
   });
 
@@ -395,20 +383,6 @@ describe.each(STANDARD_UNIT_IDS)('recruiting and deploying %s', (unitId) => {
         (item) => item.playerId === playerId
       )?.bagCount
     );
-  });
-
-  test('keeps unsupported unit deployment unavailable', () => {
-    const resources = state.battlefield?.playerResources.find(
-      (item) => item.playerId === playerId
-    );
-
-    if (resources === undefined) {
-      throw new Error('The active player must have resources.');
-    }
-
-    resources.hand = [{ kind: 'unit', unitId: 'mercenary' }];
-
-    expect(getTurnActionOptions(state, playerId, 0).deployCells).toEqual([]);
   });
 });
 
@@ -627,6 +601,356 @@ describe.each(STANDARD_UNIT_IDS)('ordinary movement of %s', (unitId) => {
   });
 });
 
+describe.each(['duel', 'team'] as const)('Mercenary in %s', (format) => {
+  let state: GameState;
+  let unit: BattlefieldUnit;
+
+  beforeEach(() => {
+    state = format === 'duel' ? createActiveDuel() : createActiveTeam();
+    state.currentPlayerId = 'player-one';
+
+    const [resources] = state.battlefield!.playerResources;
+    resources.hand = [{ kind: 'unit', unitId: 'mercenary' }, { kind: 'royal' }];
+    resources.supply = [{ count: 3, total: 5, unitId: 'mercenary' }];
+    unit = {
+      bolstered: 0,
+      cellId: 'D2',
+      id: 'mercenary-one',
+      ownerId: 'player-one',
+      unitId: 'mercenary',
+    };
+    state.battlefield!.units = [unit];
+  });
+
+  test('deploys on a free starting point', () => {
+    state.battlefield!.units = [];
+
+    const events = decide(state, 'player-one', {
+      action: { cellId: 'B1', type: 'deploy' },
+      coinIndex: 0,
+      type: 'PerformTurnAction',
+    });
+
+    expect(events.reduce(applyEvent, state).battlefield?.units).toMatchObject([
+      { cellId: 'B1', ownerId: 'player-one', unitId: 'mercenary' },
+    ]);
+  });
+
+  test('recruitment with a deployed Mercenary ends the turn without a free maneuver', () => {
+    const events = decide(state, 'player-one', {
+      action: { type: 'recruit', unitId: 'mercenary' },
+      coinIndex: 1,
+      type: 'PerformTurnAction',
+    });
+
+    expect(state.teams.black).toContain(
+      events.reduce(applyEvent, state).currentPlayerId
+    );
+  });
+
+  test('moves one cell with its own coin', () => {
+    const events = decide(state, 'player-one', {
+      action: { battlefieldUnitId: unit.id, cellId: 'D3', type: 'move' },
+      coinIndex: 0,
+      type: 'PerformTurnAction',
+    });
+
+    expect(events.reduce(applyEvent, state).battlefield?.units).toEqual([
+      { ...unit, cellId: 'D3' },
+    ]);
+  });
+
+  test('takes control of the point it occupies', () => {
+    const events = decide(state, 'player-one', {
+      action: {
+        battlefieldUnitId: unit.id,
+        cellId: unit.cellId,
+        type: 'capture',
+      },
+      coinIndex: 0,
+      type: 'PerformTurnAction',
+    });
+    const next = events
+      .map((event) => parseGameEventData(event))
+      .reduce(applyEvent, state);
+
+    expect(next.battlefield?.controlPoints).toContainEqual({
+      cellId: unit.cellId,
+      fortified: false,
+      ownerTeam: 'white',
+    });
+  });
+});
+
+describe('capturing control points', () => {
+  let state: GameState;
+  let unit: BattlefieldUnit;
+  const action = {
+    battlefieldUnitId: 'scout-one',
+    cellId: 'D2',
+    type: 'capture',
+  } as const;
+  const command = { action, coinIndex: 0, type: 'PerformTurnAction' } as const;
+
+  beforeEach(() => {
+    state = createActiveDuel();
+    state.currentPlayerId = 'player-one';
+    const [resources] = state.battlefield!.playerResources;
+    resources.hand = [
+      { kind: 'unit', unitId: 'scout' },
+      { kind: 'royal' },
+      { kind: 'unit', unitId: 'archer' },
+    ];
+    unit = {
+      id: 'scout-one',
+      ownerId: 'player-one',
+      unitId: 'scout',
+      cellId: 'D2',
+      bolstered: 1,
+    };
+    state.battlefield!.units = [unit];
+  });
+
+  describe('capture preview', () => {
+    let view: GameView;
+    let originalView: GameView;
+    let preview: GameViewBattlefieldState | null;
+
+    beforeEach(() => {
+      view = createViewFor(state, { playerId: 'player-one', role: 'player' });
+      originalView = structuredClone(view);
+      preview = previewTurnAction({
+        action,
+        coinIndex: 0,
+        playerId: 'player-one',
+        view,
+      });
+    });
+
+    test('projects control of the neutral point', () => {
+      expect(
+        preview?.controlPoints.find((point) => point.cellId === 'D2')?.ownerTeam
+      ).toBe('white');
+    });
+
+    test('leaves the unit in place with its reinforcements', () => {
+      expect(preview?.units).toEqual([unit]);
+    });
+
+    test('preserves the live view', () => {
+      expect(view).toEqual(originalView);
+    });
+  });
+
+  describe('enemy starting point', () => {
+    let captured: GameState;
+
+    beforeEach(() => {
+      unit.cellId = 'F7';
+      const events = decide(state, 'player-one', {
+        ...command,
+        action: { ...action, cellId: 'F7' },
+      });
+      captured = events
+        .map((event) => parseGameEventData(event))
+        .reduce(applyEvent, state);
+    });
+
+    test('transfers control to the acting team', () => {
+      expect(
+        captured.battlefield?.controlPoints.find(
+          (point) => point.cellId === 'F7'
+        )?.ownerTeam
+      ).toBe('white');
+    });
+
+    test('keeps control after the unit leaves', () => {
+      captured.currentPlayerId = 'player-one';
+      const [resources] = captured.battlefield!.playerResources;
+      resources.hand = [{ kind: 'unit', unitId: 'scout' }];
+      const moved = decide(captured, 'player-one', {
+        ...command,
+        action: { ...action, type: 'move', cellId: 'F6' },
+      }).reduce(applyEvent, captured);
+
+      expect(moved.battlefield?.units).toEqual([{ ...unit, cellId: 'F6' }]);
+      expect(
+        moved.battlefield?.controlPoints.find((point) => point.cellId === 'F7')
+          ?.ownerTeam
+      ).toBe('white');
+    });
+  });
+
+  test('pays one coin face up', () => {
+    const next = decide(state, 'player-one', command).reduce(applyEvent, state);
+    const [resources] = next.battlefield!.playerResources;
+
+    expect(resources?.hand).toHaveLength(2);
+    expect(resources?.discard).toEqual([
+      { coin: { kind: 'unit', unitId: 'scout' }, faceUp: true },
+    ]);
+  });
+
+  test('passes the turn once', () => {
+    const next = decide(state, 'player-one', command).reduce(applyEvent, state);
+
+    expect(next.currentPlayerId).toBe('player-two');
+    expect(next.moveCount).toBe(state.moveCount + 1);
+  });
+
+  test('shows spectators the capture payment and cell', () => {
+    const [event] = decide(state, 'player-one', command);
+
+    expect(createViewEventFor(event, { role: 'spectator' })).toMatchObject({
+      type: 'TurnActionPerformed',
+      payload: { coin: { kind: 'unit', unitId: 'scout' }, action },
+    });
+  });
+
+  test.each(['B1', 'C2'] as const)(
+    'rejects a friendly point or ground at %s',
+    (cellId) => {
+      unit.cellId = cellId;
+
+      expect(getTurnActionOptions(state, 'player-one', 0).captures).toEqual([]);
+      expect(
+        decide(state, 'player-one', {
+          ...command,
+          action: { ...action, cellId },
+        })
+      ).toEqual([]);
+    }
+  );
+
+  test.each([1, 2, -1])(
+    'rejects an invalid payment at index %i',
+    (coinIndex) => {
+      expect(decide(state, 'player-one', { ...command, coinIndex })).toEqual(
+        []
+      );
+    }
+  );
+
+  test('does not preview a different point from the unit position', () => {
+    const forged = { ...action, cellId: 'D6' } as const;
+    const view = createViewFor(state, {
+      playerId: 'player-one',
+      role: 'player',
+    });
+
+    expect(
+      previewTurnAction({
+        action: forged,
+        coinIndex: 0,
+        playerId: 'player-one',
+        view,
+      })
+    ).toBeNull();
+  });
+
+  test('rejects capture of a different point from the unit position', () => {
+    const forged = { ...action, cellId: 'D6' } as const;
+
+    expect(decide(state, 'player-one', { ...command, action: forged })).toEqual(
+      []
+    );
+  });
+
+  test('does not let the current player capture with an ally’s unit', () => {
+    state = createActiveTeam();
+    state.currentPlayerId = 'player-one';
+    const [resources] = state.battlefield!.playerResources;
+    resources.hand = [{ kind: 'unit', unitId: 'scout' }];
+    state.battlefield!.units = [{ ...unit, ownerId: 'player-three' }];
+
+    expect(decide(state, 'player-one', command)).toEqual([]);
+  });
+
+  describe.each([
+    { format: 'duel', threshold: 6 },
+    { format: 'team', threshold: 8 },
+  ] as const)(
+    'winning a $format at $threshold points',
+    ({ format, threshold }) => {
+      let events: GameEventData[];
+      let finished: GameState;
+
+      beforeEach(() => {
+        if (format === 'team') {
+          state = createActiveTeam();
+          state.currentPlayerId = 'player-one';
+          state.battlefield!.units = [unit];
+        }
+
+        const battlefield = state.battlefield!;
+        const otherPoints = battlefield.controlPoints.filter(
+          (point) => point.cellId !== 'D2'
+        );
+        for (const [index, point] of otherPoints.entries()) {
+          point.ownerTeam = index < threshold - 1 ? 'white' : null;
+        }
+        for (const resources of battlefield.playerResources) {
+          resources.hand = [];
+        }
+        const [resources] = battlefield.playerResources;
+        resources.hand = [{ kind: 'unit', unitId: 'scout' }];
+
+        events = decide(state, 'player-one', command).map((event) =>
+          parseGameEventData(event)
+        );
+        finished = events.reduce(applyEvent, state);
+      });
+
+      test('publishes the result immediately after capture', () => {
+        expect(events).toMatchObject([
+          { type: 'TurnActionPerformed', payload: { nextPlayerId: null } },
+          { type: 'GameFinished', payload: { winnerTeam: 'white' } },
+        ]);
+      });
+
+      test('restores a finished game for the winning team', () => {
+        expect(finished.status).toBe('finished');
+        expect(finished.currentPlayerId).toBeNull();
+        expect(finished.winnerTeam).toBe('white');
+      });
+
+      test('does not start a new round', () => {
+        expect(finished.battlefield?.round).toBe(state.battlefield?.round);
+      });
+
+      test('leaves empty hands untouched', () => {
+        expect(
+          finished.battlefield?.playerResources.every(
+            (item) => item.hand.length === 0
+          )
+        ).toBe(true);
+      });
+    }
+  );
+
+  test('continues a team game after taking a sixth point', () => {
+    state = createActiveTeam();
+    state.currentPlayerId = 'player-one';
+    const [resources] = state.battlefield!.playerResources;
+    resources.hand = [{ kind: 'unit', unitId: 'scout' }];
+    state.battlefield!.units = [unit];
+    for (const point of state.battlefield!.controlPoints) {
+      if (['D6', 'B5', 'C4'].includes(point.cellId)) {
+        point.ownerTeam = 'white';
+      }
+    }
+
+    const next = decide(state, 'player-one', command).reduce(applyEvent, state);
+
+    expect(next.status).toBe('active');
+    expect(
+      next.battlefield?.controlPoints.filter(
+        (point) => point.ownerTeam === 'white'
+      )
+    ).toHaveLength(6);
+  });
+});
+
 describe('footman deployment and tactic', () => {
   let state: GameState;
   let command: PerformTurnActionCommandData;
@@ -684,6 +1008,226 @@ describe('footman deployment and tactic', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  describe('a capture followed by a footman movement', () => {
+    let next: GameState;
+
+    beforeEach(() => {
+      const [first] = state.battlefield!.units;
+      first.cellId = 'D2';
+      const action = {
+        type: 'tactic',
+        unitId: 'footman',
+        maneuvers: [
+          { battlefieldUnitId: 'first-footman', cellId: 'D2', type: 'capture' },
+          { battlefieldUnitId: 'second-footman', cellId: 'C3', type: 'move' },
+        ],
+      } satisfies PerformTurnActionCommandData['action'];
+
+      next = decide(state, 'player-one', { ...command, action }).reduce(
+        applyEvent,
+        state
+      );
+    });
+
+    test('keeps the control gained by the first footman', () => {
+      expect(
+        next.battlefield?.controlPoints.find((point) => point.cellId === 'D2')
+          ?.ownerTeam
+      ).toBe('white');
+    });
+
+    test('moves only the second footman', () => {
+      expect(next.battlefield?.units.map((unit) => unit.cellId)).toEqual([
+        'D2',
+        'C3',
+      ]);
+    });
+
+    test('spends only one coin', () => {
+      const [resources] = next.battlefield!.playerResources;
+
+      expect(resources.discard).toHaveLength(1);
+    });
+  });
+
+  describe('two footmen on neutral points', () => {
+    beforeEach(() => {
+      const [first, second] = state.battlefield!.units;
+      first.cellId = 'D2';
+      second.cellId = 'E4';
+    });
+
+    test('offers either footman for ordinary capture', () => {
+      expect(
+        getTurnActionOptions(state, 'player-one', 0).captures
+      ).toHaveLength(2);
+    });
+
+    test('only offers the unused footman after saving a capture', () => {
+      const captures = getTurnActionOptions(state, 'player-one', 0).captures;
+      const options = getUnitTacticOptions({
+        coinIndex: 0,
+        game: state,
+        maneuvers: captures.slice(0, 1),
+        playerId: 'player-one',
+      });
+
+      expect(options?.captures).toEqual(captures.slice(1));
+      expect(options?.moves.map((move) => move.battlefieldUnitId)).toEqual([
+        'second-footman',
+      ]);
+    });
+
+    test('applies both captures in the same tactic', () => {
+      const maneuvers = getTurnActionOptions(state, 'player-one', 0).captures;
+      const events = decide(state, 'player-one', {
+        ...command,
+        action: {
+          type: 'tactic',
+          unitId: 'footman',
+          maneuvers: [...maneuvers],
+        },
+      });
+      const next = events
+        .map((event) => parseGameEventData(event))
+        .reduce(applyEvent, state);
+
+      expect(
+        next.battlefield?.controlPoints.filter(
+          (point) => point.ownerTeam === 'white'
+        )
+      ).toHaveLength(4);
+    });
+  });
+
+  describe('a second footman blocked on D1', () => {
+    const capture = {
+      battlefieldUnitId: 'first-footman',
+      cellId: 'D2',
+      type: 'capture',
+    } as const;
+
+    beforeEach(() => {
+      const battlefield = state.battlefield!;
+      const [first, second] = battlefield.units;
+      first.cellId = 'D2';
+      second.cellId = 'D1';
+      battlefield.units.push(
+        { ...first, cellId: 'C1', id: 'blocker-one', unitId: 'archer' },
+        { ...first, cellId: 'E2', id: 'blocker-two', unitId: 'scout' }
+      );
+    });
+
+    test('ordinary capture remains available', () => {
+      expect(getTurnActionOptions(state, 'player-one', 0).captures).toEqual([
+        capture,
+      ]);
+    });
+
+    test('hides a tactical capture that leaves no second maneuver', () => {
+      const options = getUnitTacticOptions({
+        coinIndex: 0,
+        game: state,
+        playerId: 'player-one',
+        maneuvers: [],
+      });
+
+      expect(options?.captures).toEqual([]);
+    });
+
+    test('allows the first footman to free D2 by moving', () => {
+      const options = getUnitTacticOptions({
+        coinIndex: 0,
+        game: state,
+        playerId: 'player-one',
+        maneuvers: [],
+      });
+
+      const firstMove = options?.moves.find(
+        (move) => move.battlefieldUnitId === 'first-footman'
+      );
+
+      expect(firstMove?.cellIds).toContain('D3');
+    });
+
+    test('rejects an unfinishable capture draft', () => {
+      expect(
+        previewTurnAction({
+          action: { type: 'tactic', unitId: 'footman', maneuvers: [capture] },
+          coinIndex: 0,
+          playerId: 'player-one',
+          view: createViewFor(state, {
+            playerId: 'player-one',
+            role: 'player',
+          }),
+        })
+      ).toBeNull();
+    });
+
+    test('offers a winning first capture even without a second maneuver', () => {
+      for (const point of state.battlefield!.controlPoints) {
+        if (['D6', 'B5', 'C4'].includes(point.cellId)) {
+          point.ownerTeam = 'white';
+        }
+      }
+      const options = getUnitTacticOptions({
+        coinIndex: 0,
+        game: state,
+        playerId: 'player-one',
+        maneuvers: [],
+      });
+
+      expect(options?.captures).toEqual([capture]);
+    });
+  });
+
+  describe('a winning first capture', () => {
+    const action = {
+      type: 'tactic',
+      unitId: 'footman',
+      maneuvers: [
+        { battlefieldUnitId: 'first-footman', cellId: 'D2', type: 'capture' },
+      ],
+    } satisfies PerformTurnActionCommandData['action'];
+
+    beforeEach(() => {
+      const [first] = state.battlefield!.units;
+      first.cellId = 'D2';
+      for (const point of state.battlefield!.controlPoints) {
+        if (['D6', 'B5', 'C4'].includes(point.cellId)) {
+          point.ownerTeam = 'white';
+        }
+      }
+    });
+
+    test('ends the tactic immediately', () => {
+      const events = decide(state, 'player-one', { ...command, action }).map(
+        (event) => parseGameEventData(event)
+      );
+
+      expect(events.reduce(applyEvent, state).winnerTeam).toBe('white');
+    });
+
+    test('rejects a second maneuver after victory', () => {
+      expect(
+        decide(state, 'player-one', {
+          ...command,
+          action: {
+            ...action,
+            maneuvers: [
+              ...action.maneuvers,
+              {
+                battlefieldUnitId: 'second-footman',
+                cellId: 'C3',
+                type: 'move',
+              },
+            ],
+          },
+        })
+      ).toEqual([]);
+    });
   });
 
   test('recruits a footman from supply using a royal coin', () => {

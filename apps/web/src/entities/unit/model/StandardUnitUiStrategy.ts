@@ -5,6 +5,7 @@ import type { UnitTargetPrompt } from './UnitTargetPrompt';
 import type { UnitWheelAction } from './UnitWheelAction';
 
 interface ManeuverOptions {
+  canCapture: boolean;
   canMove: boolean;
   canUseTactic: boolean;
 }
@@ -21,7 +22,7 @@ export class StandardUnitUiStrategy {
     const definition = getUnitDefinition(this.unitId);
     const actions: UnitWheelAction[] = [
       { enabled: options.canMove, id: 'move' },
-      { enabled: false, id: 'capture' },
+      { enabled: options.canCapture, id: 'capture' },
       { enabled: false, id: 'reinforce' },
     ];
 

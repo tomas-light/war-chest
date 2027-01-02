@@ -9,6 +9,7 @@ import type {
 import { type ReactNode } from 'react';
 import { useTranslation } from '#/shared/i18n/useTranslation';
 import type { HandCoinClickInput } from '../model/HandCoinClickInput';
+import type { UnitSelection } from '../model/UnitSelection';
 import { BattlefieldBoard } from './BattlefieldBoard';
 import { PlayerHand } from './PlayerHand';
 import { PlayerPanel } from './PlayerPanel';
@@ -18,11 +19,11 @@ interface Props {
   actionPanel?: ReactNode;
   deployCells?: readonly CellId[];
   moveCells?: readonly CellId[];
-  movableUnitIds?: readonly string[];
+  unitSelection?: UnitSelection;
   onCancelRecruitSelection?(this: void): void;
   onDeployCellClick?(this: void, cellId: CellId): void;
   onMoveCellClick?(this: void, cellId: CellId): void;
-  onMoveUnitClick?(
+  onUnitClick?(
     this: void,
     battlefieldUnitId: string,
     anchorElement: HTMLButtonElement
@@ -44,11 +45,11 @@ export function ActiveGameTable(props: Props) {
     actionPanel,
     deployCells,
     moveCells,
-    movableUnitIds,
+    unitSelection,
     onCancelRecruitSelection,
     onDeployCellClick,
     onMoveCellClick,
-    onMoveUnitClick,
+    onUnitClick,
     onHandCoinClick,
     onRecruitUnitClick,
     playerProfiles,
@@ -92,6 +93,7 @@ export function ActiveGameTable(props: Props) {
       aria-label={t('tableArea')}
       className={classes.tableArea}
       data-format={settings.format}
+      data-status={view.status}
     >
       <div className={classes.scrollArea}>
         <div className={classes.playArea}>
@@ -102,10 +104,10 @@ export function ActiveGameTable(props: Props) {
               deployCells={deployCells}
               format={settings.format}
               moveCells={moveCells}
-              movableUnitIds={movableUnitIds}
+              unitSelection={unitSelection}
               onDeployCellClick={onDeployCellClick}
               onMoveCellClick={onMoveCellClick}
-              onMoveUnitClick={onMoveUnitClick}
+              onUnitClick={onUnitClick}
               perspective={perspective}
               players={view.players}
               selectedUnitId={selectedUnitId}

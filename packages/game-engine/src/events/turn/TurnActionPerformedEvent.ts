@@ -61,6 +61,7 @@ export class TurnActionPerformedEvent implements ApplicableEvent<TurnActionPerfo
           viewer
         ),
         coin:
+          this.data.payload.action.type === 'capture' ||
           this.data.payload.action.type === 'move' ||
           this.data.payload.action.type === 'tactic' ||
           (viewer.role === 'player' &&

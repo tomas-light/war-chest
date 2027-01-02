@@ -2,8 +2,7 @@ import type { GameTurnHistoryItem } from '@war-chest/api-contracts';
 import type { CardSelection, GameView } from '@war-chest/game-engine';
 
 export interface QueueStep {
-  action:
-    'ban' | 'deploy' | 'move' | 'pass' | 'pick' | 'recruit' | 'tactic' | 'turn';
+  action: GameTurnHistoryItem['action'] | 'ban' | 'pick' | 'turn';
   key: string;
   playerId: string;
   state: 'current' | 'done' | 'upcoming';

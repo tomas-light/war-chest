@@ -42,6 +42,21 @@ export function ActiveGameHeader(props: Props) {
       (player) => player.team === view.winnerTeam
     );
 
+    if (
+      view.winnerTeam !== null &&
+      view.players.every((player) => player.defeatReason === null)
+    ) {
+      if (currentPlayer !== undefined) {
+        return currentPlayer.team === view.winnerTeam
+          ? t('victory')
+          : t('defeat');
+      }
+
+      if (view.settings.format === 'team') {
+        return t(`teamVictory.${view.winnerTeam}`);
+      }
+    }
+
     if (isSpectator && winnerPlayer !== undefined) {
       const winnerProfile = playerProfiles.find(
         (profile) => profile.id === winnerPlayer.id

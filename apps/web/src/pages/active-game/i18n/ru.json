@@ -2,6 +2,12 @@
   "ActiveGameHeader": {
     "backToLobby": "Вернуться в лобби",
     "finishedTitle": "Партия завершена",
+    "victory": "Вы победили",
+    "defeat": "Вы проиграли",
+    "teamVictory": {
+      "white": "Победила белая команда",
+      "black": "Победила чёрная команда"
+    },
     "gameLabel": "Игра {{gameId}}",
     "gameTitle": "Игра",
     "opponentSurrenderedTitle": "Оппонент сдался",
@@ -14,6 +20,7 @@
   "ActiveGamePage": {
     "cancelSelection": "Отменить выбор",
     "cancelTurn": "Отменить ход",
+    "chooseCaptureUnit": "Выберите отряд для захвата точки",
     "chooseDeployCell": "Выберите подсвеченную клетку для розыгрыша",
     "chooseMoveUnit": "Выберите подсвеченного юнита для перемещения",
     "chooseMoveCell": "Выберите подсвеченную соседнюю клетку",
@@ -21,8 +28,11 @@
     "confirmTurn": "Подтвердить ход",
     "connecting": "Подключаемся к игровому столу…",
     "draftDeploy": "Розыгрыш на клетку {{cellId}}",
+    "draftCapture": "Захват точки {{cellId}}",
+    "draftWarriorPriestCapture": "Захват точки {{cellId}}. Дополнительный добор Воина-жреца пока недоступен.",
     "draftMove": "Перемещение {{from}} → {{to}}",
     "draftRecruit": "Наём: {{unit}}",
+    "draftMercenaryRecruit": "Наёмник. Бесплатный манёвр после найма пока недоступен.",
     "draftTitle": "Черновик хода",
     "chooseTacticUnit": "Выберите юнит «{{unit}}» для манёвра {{number}} из {{total}}",
     "gameUnavailable": "Состояние игры недоступно.",

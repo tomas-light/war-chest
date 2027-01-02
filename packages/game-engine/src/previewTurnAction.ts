@@ -2,6 +2,7 @@ import type { GameViewBattlefieldState } from './Battlefield.js';
 import type { TurnAction } from './command-data/TurnCommandData.js';
 import { getTurnActionOptions } from './getTurnActionOptions.js';
 import { getUnitTacticOptions } from './getUnitTacticOptions.js';
+import { resolveCapture } from './resolveCapture.js';
 import type { GameView } from './state.js';
 
 interface Input {
@@ -129,8 +130,31 @@ export function previewTurnAction(
 
     return {
       ...projectedBattlefield,
+      controlPoints: tacticOptions.controlPoints,
       playerResources,
       units: tacticOptions.units,
+    };
+  } else if (action.type === 'capture') {
+    const result = resolveCapture({
+      action,
+      captures: options.captures,
+      game: view,
+      playerId,
+    });
+
+    if (result === null) {
+      return null;
+    }
+
+    mutableResources.discard = [
+      ...mutableResources.discard,
+      { coin: { ...selectedCoin }, faceUp: true },
+    ];
+
+    return {
+      ...projectedBattlefield,
+      controlPoints: result.controlPoints,
+      playerResources,
     };
   } else if (action.type === 'move') {
     mutableResources.discard = [

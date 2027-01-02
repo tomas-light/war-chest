@@ -6,6 +6,7 @@ import {
   GAME_EXPANSIONS,
   GAME_FORMATS,
   GAME_RULES_VERSION,
+  isCompletedTurnActionValid,
   isUnitTacticActionValid,
   TEAM_CELL_IDS,
   UNIT_IDS,
@@ -77,29 +78,22 @@ const gameCoinSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('unit'), unitId: unitIdSchema }).strict(),
 ]);
 const cellIdSchema = z.enum(TEAM_CELL_IDS);
+const unitManeuverSchema = z
+  .object({
+    battlefieldUnitId: z.string().min(1),
+    cellId: cellIdSchema,
+    type: z.enum(['capture', 'move']),
+  })
+  .strict();
 const turnActionSchema = z.discriminatedUnion('type', [
   z.object({ cellId: cellIdSchema, type: z.literal('deploy') }).strict(),
-  z
-    .object({
-      battlefieldUnitId: z.string().min(1),
-      cellId: cellIdSchema,
-      type: z.literal('move'),
-    })
-    .strict(),
+  unitManeuverSchema,
   z.object({ type: z.literal('recruit'), unitId: unitIdSchema }).strict(),
   z
     .object({
       type: z.literal('tactic'),
       unitId: unitIdSchema,
-      maneuvers: z.array(
-        z
-          .object({
-            battlefieldUnitId: z.string().min(1),
-            cellId: cellIdSchema,
-            type: z.literal('move'),
-          })
-          .strict()
-      ),
+      maneuvers: z.array(unitManeuverSchema),
     })
     .strict()
     .refine((action) => isUnitTacticActionValid(action, 'draft'), {
@@ -280,7 +274,14 @@ export const gameTurnHistoryResponseSchema: z.ZodType<GameTurnHistoryResponse> =
         .array(
           z
             .object({
-              action: z.enum(['deploy', 'move', 'pass', 'recruit', 'tactic']),
+              action: z.enum([
+                'capture',
+                'deploy',
+                'move',
+                'pass',
+                'recruit',
+                'tactic',
+              ]),
               playerId: z.string(),
               sequence: z.number().int().positive(),
             })
@@ -727,10 +728,13 @@ const turnActionPerformedViewEventSchema = eventMetadataSchema
         battlefield: gameViewBattlefieldSchema,
         coin: gameCoinSchema.nullable(),
         moveNumber: z.number().int().positive(),
-        nextPlayerId: z.string(),
+        nextPlayerId: z.string().nullable(),
         playerId: z.string(),
       })
-      .strict(),
+      .strict()
+      .refine(isCompletedTurnActionValid, {
+        message: 'Invalid completed turn action.',
+      }),
     type: z.literal('TurnActionPerformed'),
   })
   .strict();
@@ -823,7 +827,6 @@ const gameCommandSchema = z.discriminatedUnion('type', [
       unitId: unitIdSchema,
     })
     .strict(),
-  z.object({ type: z.literal('FinishGame') }).strict(),
   z
     .object({
       seat: z.number().int().positive(),
@@ -845,13 +848,6 @@ const gameCommandSchema = z.discriminatedUnion('type', [
     .object({
       coinIndex: z.number().int().nonnegative(),
       type: z.literal('PassTurn'),
-    })
-    .strict(),
-  z
-    .object({
-      action: turnActionSchema,
-      coinIndex: z.number().int().nonnegative(),
-      type: z.literal('PerformTurnAction'),
     })
     .strict(),
 ]);

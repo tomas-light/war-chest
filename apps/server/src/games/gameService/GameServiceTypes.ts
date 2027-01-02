@@ -17,6 +17,7 @@ import type {
 } from '@war-chest/game-engine';
 import type { FeatureFlagsService } from '../../featureFlags/FeatureFlagsService.js';
 import type { ActiveGames } from '../ActiveGames.js';
+import type { SaveGameCommandInput } from '../gameRepository/GameRepositoryTypes.js';
 import type { GameRepository, StoredParticipant } from '../GameRepository.js';
 
 export interface CreateGameInput {
@@ -37,7 +38,10 @@ export type DuplicateCreateGameResult = Extract<
   { status: 'duplicateCommand' }
 >;
 
-export interface ExecuteGameCommandInput {
+export interface ExecuteGameCommandInput extends Pick<
+  SaveGameCommandInput,
+  'draft'
+> {
   command: GameCommandData;
   commandId: string;
   expectedVersion: number;
@@ -52,7 +56,7 @@ export type CreateGameRequestIdentity = Pick<CreateGameInput, 'userId'> & {
 
 export type GameCommandRequestIdentity = Pick<
   ExecuteGameCommandInput,
-  'command' | 'expectedVersion' | 'gameId' | 'userId'
+  'command' | 'draft' | 'expectedVersion' | 'gameId' | 'userId'
 >;
 
 export type RequestIdentity =

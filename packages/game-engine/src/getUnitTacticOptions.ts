@@ -26,5 +26,5 @@ export function getUnitTacticOptions(
     return null;
   }
 
-  return getUnitActionStrategy(coin.unitId)?.getTacticOptions(input) ?? null;
+  return getUnitActionStrategy(coin.unitId).getTacticOptions(input);
 }

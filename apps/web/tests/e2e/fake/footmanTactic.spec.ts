@@ -152,7 +152,7 @@ test('recruits and deploys two footmen, then chooses each maneuver through its f
       actingPage.getByRole('region', { name: 'Черновик хода' })
     ).toHaveCount(0);
     await expect(
-      actingPage.getByRole('img', { name: /^footman на клетке / })
+      actingPage.getByRole('img', { name: /^Пехотинец на клетке / })
     ).toHaveCount(deployedCount);
 
     if (deployedCount === 1) {
@@ -221,7 +221,9 @@ test('recruits and deploys two footmen, then chooses each maneuver through its f
   await openTactic();
   const repeatedFirstMovement = await chooseMovement();
   await expect(
-    actingPage.getByRole('button', { name: /^Переместить footman с клетки / })
+    actingPage.getByRole('button', {
+      name: /^Выбрать отряд «Пехотинец» на клетке /,
+    })
   ).toHaveCount(1);
   await actingPage.setViewportSize({ width: 320, height: 900 });
   const secondMovement = await chooseMovement();
@@ -324,7 +326,7 @@ test('recruits and deploys two footmen, then chooses each maneuver through its f
 
   async function chooseMovement() {
     const unitButton = actingPage
-      .getByRole('button', { name: /^Переместить footman с клетки / })
+      .getByRole('button', { name: /^Выбрать отряд «Пехотинец» на клетке / })
       .first();
     const unitId = await unitButton.locator('..').getAttribute('data-unit-id');
     const source = await unitButton.locator('..').getAttribute('data-cell-id');

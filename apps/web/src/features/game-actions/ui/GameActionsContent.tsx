@@ -26,6 +26,7 @@ interface Props {
   coin: GameCoin;
   coinIndex: number;
   gameId: string;
+  onCapture?(this: void): void;
   onClose(this: void): void;
   onDeploy(this: void): void;
   onMove(this: void): void;
@@ -46,6 +47,7 @@ export function GameActionsContent(props: Props) {
     coin,
     coinIndex,
     gameId,
+    onCapture,
     onClose,
     onDeploy,
     onMove,
@@ -73,19 +75,28 @@ export function GameActionsContent(props: Props) {
       ? 'above'
       : 'below';
 
-  const visibleActions = isManeuverWheel
-    ? getManeuverWheelActions(
-        coin,
-        canMove,
-        onTactic !== undefined &&
-          (getUnitTacticOptions({
+  let visibleActions = actions;
+
+  if (isManeuverWheel) {
+    const tactic =
+      onTactic === undefined
+        ? null
+        : getUnitTacticOptions({
             coinIndex,
             game: view,
             maneuvers: [],
             playerId: view.currentPlayerId ?? '',
-          })?.moves.length ?? 0) > 0
-      )
-    : actions;
+          });
+
+    visibleActions = getManeuverWheelActions(coin, {
+      canCapture: onCapture !== undefined,
+      canMove,
+      canUseTactic:
+        tactic !== null &&
+        (tactic.moves.length > 0 || tactic.captures.length > 0),
+    });
+  }
+
   const hubLabel =
     isManeuverWheel && initialWheel === 'coin' ? t('back') : t('close');
 
@@ -214,6 +225,8 @@ export function GameActionsContent(props: Props) {
       setManeuverWheel(true);
     } else if (action.id === 'move') {
       onMove();
+    } else if (action.id === 'capture') {
+      onCapture?.();
     } else if (action.id === 'recruit') {
       onRecruit();
     } else if (action.id === 'tactic') {

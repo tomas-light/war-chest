@@ -26,6 +26,7 @@ vi.mock('../src/games/GameService.js', async (importOriginal) => ({
 const FIRST_USER_ID = '10000000-0000-4000-8000-000000000001';
 const SECOND_USER_ID = '10000000-0000-4000-8000-000000000002';
 const GAME_ID = '20000000-0000-4000-8000-000000000001';
+const COMMAND_ID = '30000000-0000-4000-8000-000000000001';
 const WAITING_VIEW: GameView = {
   battlefield: null,
   cardSelection: null,
@@ -146,7 +147,28 @@ describe('game Socket.IO connection adapter', () => {
     expect(error.message).toBe('Authentication is required.');
   });
 
+  test.each([
+    { type: 'FinishGame' },
+    { type: 'TestMove' },
+    {
+      action: { battlefieldUnitId: 'scout-one', cellId: 'D2', type: 'capture' },
+      coinIndex: 0,
+      type: 'PerformTurnAction',
+    },
+  ])('rejects direct $type commands before the service', async (command) => {
+    await expectInvalidCommand({
+      command,
+      commandId: COMMAND_ID,
+      expectedVersion: 1,
+      gameId: GAME_ID,
+    });
+  });
+
   test('rejects a malformed command before the service', async () => {
+    await expectInvalidCommand({ gameId: 'invalid' });
+  });
+
+  async function expectInvalidCommand(message: unknown): Promise<void> {
     const client = await connectClient(serverUrl, 'first-session');
     clients.push(client);
     const errorMessage = waitForGameError(client);
@@ -154,14 +176,14 @@ describe('game Socket.IO connection adapter', () => {
     const unsafeClient = client as unknown as {
       emit(eventName: 'game:command', message: unknown): void;
     };
-    unsafeClient.emit('game:command', { gameId: 'invalid' });
+    unsafeClient.emit('game:command', message);
 
     await expect(errorMessage).resolves.toMatchObject({
       code: 'invalid_message',
       gameId: null,
     });
     expect(executeCommand).not.toHaveBeenCalled();
-  });
+  }
 
   test('joins a room and sends the personalized snapshot', async () => {
     connect.mockResolvedValue({

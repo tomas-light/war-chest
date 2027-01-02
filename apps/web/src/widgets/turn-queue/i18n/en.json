@@ -24,7 +24,14 @@
       "white": "White",
       "black": "Black"
     },
+    "cell": "Cell {{cell}}",
+    "captureStep": "Captured {{cell}}",
+    "captureResult": {
+      "white": "The white team took control of the location.",
+      "black": "The black team took control of the location."
+    },
     "actions": {
+      "capture": "Capture",
       "deploy": "Deploy",
       "move": "Move",
       "pass": "Pass",
@@ -47,6 +54,7 @@
     "playerFallback": "Player {{playerId}}",
     "summary": {
       "current": {
+        "capture": "{{playerName}} is capturing a location",
         "ban": "{{playerName}} is banning a card",
         "deploy": "{{playerName}} is deploying a unit",
         "move": "{{playerName}} is moving a unit",
@@ -57,6 +65,7 @@
         "tactic": "{{playerName}} is performing a tactic"
       },
       "done": {
+        "capture": "{{playerName}} captured a location",
         "ban": "{{playerName}} banned a card",
         "deploy": "{{playerName}} deployed a unit",
         "move": "{{playerName}} moved a unit",
@@ -67,6 +76,7 @@
         "tactic": "{{playerName}} performed a tactic"
       },
       "upcoming": {
+        "capture": "{{playerName}} will capture a location",
         "ban": "{{playerName}} will ban a card",
         "deploy": "{{playerName}} will deploy a unit",
         "move": "{{playerName}} will move a unit",

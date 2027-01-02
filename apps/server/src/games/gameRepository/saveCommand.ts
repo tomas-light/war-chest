@@ -4,6 +4,7 @@ import {
   gameEvents,
   gameParticipants,
   games,
+  gameTurnDrafts,
   processedCommands,
 } from '@war-chest/database';
 import { and, eq } from 'drizzle-orm';
@@ -88,6 +89,35 @@ export async function saveCommand(
         input.gameCommand.events,
         storedGame.currentVersion
       );
+
+      const { commandType, draft, gameId, userId } = input.gameCommand;
+
+      if (commandType === 'PerformTurnAction') {
+        if (draft === undefined) {
+          throw new Error('Turn confirmation requires a draft revision.');
+        }
+
+        // Claim the exact revision atomically with the turn and any victory event.
+        const [confirmed] = await transaction
+          .delete(gameTurnDrafts)
+          .where(
+            and(
+              eq(gameTurnDrafts.gameId, gameId),
+              eq(gameTurnDrafts.playerId, userId),
+              eq(gameTurnDrafts.id, draft.id),
+              eq(gameTurnDrafts.revision, draft.revision),
+              eq(gameTurnDrafts.baseVersion, storedGame.currentVersion)
+            )
+          )
+          .returning({ id: gameTurnDrafts.id });
+
+        if (confirmed === undefined) {
+          return {
+            currentVersion: storedGame.currentVersion,
+            status: 'versionConflict',
+          };
+        }
+      }
 
       await transaction.insert(processedCommands).values({
         commandType: input.gameCommand.commandType,

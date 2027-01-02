@@ -36,6 +36,7 @@ export function executeCommand(
   async function executeGameCommand(): Promise<ExecuteGameCommandResult> {
     const requestHash = createRequestHash({
       command: input.command,
+      draft: input.draft,
       expectedVersion: input.expectedVersion,
       gameId: input.gameId,
       userId: input.userId,
@@ -134,6 +135,7 @@ export function executeCommand(
     const saveResult = await context.options.gameRepository.saveCommand({
       commandId: input.commandId,
       commandType: input.command.type,
+      draft: input.draft,
       events,
       expectedVersion: input.expectedVersion,
       gameChanges: projectionChanges.gameChanges,

@@ -27,11 +27,23 @@ export function ActiveGameActionWheels(props: Props) {
     currentManeuverUnit,
     currentSelectedCoin,
     isDraftLoading,
+    selectTacticCapture,
     selectTacticMovement,
     tacticManeuvers,
     tacticOptions,
     targetSelection,
   } = turn;
+
+  const coinOptions =
+    currentSelectedCoin === null
+      ? null
+      : getTurnActionOptions(liveState, userId, currentSelectedCoin.index);
+  const onCapture = coinOptions?.captures.length ? beginCapture : undefined;
+  const canCaptureInTactic = tacticOptions?.captures.some(
+    (capture) =>
+      capture.battlefieldUnitId === currentManeuverUnit?.battlefieldUnitId
+  );
+  const onTacticCapture = canCaptureInTactic ? selectTacticCapture : undefined;
 
   return (
     <>
@@ -48,6 +60,7 @@ export function ActiveGameActionWheels(props: Props) {
           gameId={gameId}
           initialWheel="maneuver"
           key={`${currentManeuverUnit.battlefieldUnitId}-${tacticManeuvers.length}`}
+          onCapture={onTacticCapture}
           onClose={closeManeuverWheel}
           onDeploy={closeManeuverWheel}
           onMove={selectTacticMovement}
@@ -58,6 +71,7 @@ export function ActiveGameActionWheels(props: Props) {
       )}
 
       {currentSelectedCoin === null ||
+      coinOptions === null ||
       activeDraft !== null ||
       targetSelection !== null ||
       isDraftLoading ? null : (
@@ -66,16 +80,14 @@ export function ActiveGameActionWheels(props: Props) {
             currentSelectedCoin.coin,
             liveState.status === 'active' &&
               liveState.currentPlayerId === userId,
-            getTurnActionOptions(liveState, userId, currentSelectedCoin.index)
+            coinOptions
           )}
           anchorElement={currentSelectedCoin.anchorElement}
           coin={currentSelectedCoin.coin}
           coinIndex={currentSelectedCoin.index}
-          canMove={
-            getTurnActionOptions(liveState, userId, currentSelectedCoin.index)
-              .moves.length > 0
-          }
+          canMove={coinOptions.moves.length > 0}
           gameId={gameId}
+          onCapture={onCapture}
           onClose={closeGameActions}
           onDeploy={() =>
             beginTargetSelection('deploy', currentSelectedCoin.index)
@@ -93,4 +105,10 @@ export function ActiveGameActionWheels(props: Props) {
       )}
     </>
   );
+
+  function beginCapture(): void {
+    if (currentSelectedCoin !== null) {
+      beginTargetSelection('capture', currentSelectedCoin.index);
+    }
+  }
 }

@@ -39,7 +39,7 @@ export class PerformTurnActionCommand implements DecidableCommand<PerformTurnAct
       return [];
     }
 
-    return [
+    const events: GameEventData[] = [
       {
         payload: {
           action: cloneTurnAction(this.data.action),
@@ -54,6 +54,17 @@ export class PerformTurnActionCommand implements DecidableCommand<PerformTurnAct
         version: GAME_EVENT_VERSION,
       },
     ];
+
+    if (result.winnerTeam !== null) {
+      events.push({
+        payload: { winnerTeam: result.winnerTeam },
+        sequence: state.lastEventSequence + 2,
+        type: 'GameFinished',
+        version: GAME_EVENT_VERSION,
+      });
+    }
+
+    return events;
   }
 
   toData(): PerformTurnActionCommandData {

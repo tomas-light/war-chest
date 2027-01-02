@@ -13,6 +13,7 @@ import classes from './TurnHistoryDetail.module.scss';
 interface Props {
   eventSequence: number;
   gameId: string;
+  isTouch: boolean;
   onClose(this: void): void;
   onView?(this: void, sequence: number): void;
   profile: LobbyGamePlayer;
@@ -21,8 +22,16 @@ interface Props {
 }
 
 export function TurnHistoryDetail(props: Props) {
-  const { eventSequence, gameId, onClose, onView, profile, sequence, userId } =
-    props;
+  const {
+    eventSequence,
+    gameId,
+    isTouch,
+    onClose,
+    onView,
+    profile,
+    sequence,
+    userId,
+  } = props;
 
   const { t } = useTranslation('widgets/turn-queue', {
     keyPrefix: 'TurnHistoryDetail',
@@ -56,7 +65,9 @@ export function TurnHistoryDetail(props: Props) {
   if (detail?.cellId !== null && detail?.cellId !== undefined) {
     coordinates = detail.cellId;
 
-    if (detail.fromCellId !== null) {
+    if (detail.action === 'capture') {
+      coordinates = t('cell', { cell: detail.cellId });
+    } else if (detail.fromCellId !== null) {
       coordinates = `${detail.fromCellId} → ${detail.cellId}`;
     }
   }
@@ -66,6 +77,7 @@ export function TurnHistoryDetail(props: Props) {
       aria-busy={isPending}
       aria-label={t('label')}
       className={classes.card}
+      data-touch={isTouch}
       role="dialog"
     >
       <div className={classes.metadataRow}>
@@ -127,17 +139,21 @@ export function TurnHistoryDetail(props: Props) {
           {(detail.maneuvers ?? []).map((maneuver) => (
             <p
               className={classes.coordinates}
-              data-action="move"
+              data-action={maneuver.type}
               key={maneuver.battlefieldUnitId}
             >
-              {maneuver.fromCellId} → {maneuver.cellId}
+              {maneuver.type === 'capture'
+                ? t('captureStep', { cell: maneuver.cellId })
+                : `${maneuver.fromCellId} → ${maneuver.cellId}`}
             </p>
           ))}
-          <p className={classes.result}>
-            {t(`results.${detail.action}`, {
-              cell: detail.cellId ?? '',
-              unit: unitName,
-            })}
+          <p className={classes.result} data-action={detail.action}>
+            {detail.action === 'capture'
+              ? t(`captureResult.${profile.team}`)
+              : t(`results.${detail.action}`, {
+                  cell: detail.cellId ?? '',
+                  unit: unitName,
+                })}
           </p>
 
           {onView === undefined ? null : (

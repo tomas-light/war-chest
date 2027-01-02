@@ -10,10 +10,19 @@
   },
   "BattlefieldBoard": {
     "moveToCell": "Переместить на клетку {{cellId}}",
-    "selectMoveUnit": "Переместить {{unit}} с клетки {{cellId}}",
+    "selectUnit": {
+      "capture": "Захватить точку {{cellId}} отрядом «{{unit}}»",
+      "move": "Переместить отряд «{{unit}}» с клетки {{cellId}}",
+      "tactic": "Выбрать отряд «{{unit}}» на клетке {{cellId}} для тактики"
+    },
     "deployToCell": "Разыграть на клетку {{cellId}}",
     "cell": "Клетка {{cellId}}",
     "controlPoint": "Точка руды на клетке {{cellId}}",
+    "control": {
+      "black": "Точку контролирует чёрная команда",
+      "neutral": "Нейтральная точка",
+      "white": "Точку контролирует белая команда"
+    },
     "resetZoom": "Сбросить масштаб поля",
     "unit": "{{unit}} на клетке {{cellId}}",
     "zoomControls": "Масштаб игрового поля",

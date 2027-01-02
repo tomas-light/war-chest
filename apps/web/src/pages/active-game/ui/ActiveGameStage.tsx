@@ -42,12 +42,12 @@ export function ActiveGameStage(props: Props) {
     handleDeployCellClick,
     handleHandCoinClick,
     handleMoveCellClick,
-    handleMoveUnitClick,
+    handleUnitClick,
     handleRecruitUnitClick,
     historyControls,
     isReadOnly,
     moveCells,
-    movableUnitIds,
+    unitSelection,
     recruitUnits,
     targetSelection,
   } = turn;
@@ -101,12 +101,12 @@ export function ActiveGameStage(props: Props) {
         actionPanel={<ActiveGameActionPanels turn={turn} />}
         deployCells={deployCells}
         moveCells={moveCells}
-        movableUnitIds={movableUnitIds}
+        unitSelection={unitSelection}
         onCancelRecruitSelection={closeTargetSelection}
         onDeployCellClick={handleDeployCellClick}
         onHandCoinClick={handleHandCoinClick}
         onMoveCellClick={handleMoveCellClick}
-        onMoveUnitClick={handleMoveUnitClick}
+        onUnitClick={handleUnitClick}
         onRecruitUnitClick={handleRecruitUnitClick}
         playerProfiles={playerProfiles}
         recruitUnits={recruitUnits}

@@ -1,6 +1,7 @@
 import type { LobbyGamePlayer } from '@war-chest/api-contracts';
 import { UserAvatar } from '#/entities/user';
 import draftBanIcon from '#/features/confirm-card-choice/assets/draftBanIcon.svg';
+import captureIcon from '#/features/game-actions/assets/captureIcon.png';
 import deployIcon from '#/features/game-actions/assets/deployIcon.png';
 import maneuverIcon from '#/features/game-actions/assets/maneuverIcon.png';
 import passIcon from '#/features/game-actions/assets/passIcon.png';
@@ -166,6 +167,10 @@ export function TurnQueueStep(props: Props) {
 }
 
 function getActionIcon(action: QueueStep['action']): string {
+  if (action === 'capture') {
+    return captureIcon;
+  }
+
   if (action === 'ban') {
     return draftBanIcon;
   }

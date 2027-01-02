@@ -24,6 +24,10 @@ export function useTurnActionPresentation(options: Options) {
   return { getDraftDescription, getTargetPrompt };
 
   function getTargetPrompt(): string {
+    if (targetSelection?.type === 'capture') {
+      return t('chooseCaptureUnit');
+    }
+
     if (targetSelection?.type === 'deploy') {
       return t('chooseDeployCell');
     }
@@ -67,14 +71,33 @@ export function useTurnActionPresentation(options: Options) {
       return t('draftDeploy', { cellId: action.cellId });
     }
 
-    if (action.type === 'move') {
-      const unit = liveState?.battlefield?.units.find(
-        (item) => item.id === action.battlefieldUnitId
-      );
+    if (action.type === 'recruit') {
+      if (
+        action.unitId === 'mercenary' &&
+        liveState?.battlefield?.units.some(
+          (unit) =>
+            unit.unitId === action.unitId &&
+            unit.ownerId === liveState.currentPlayerId
+        )
+      ) {
+        return t('draftMercenaryRecruit');
+      }
 
-      return t('draftMove', { from: unit?.cellId, to: action.cellId });
+      return t('draftRecruit', { unit: tUnit(`units.${action.unitId}`) });
     }
 
-    return t('draftRecruit', { unit: tUnit(`units.${action.unitId}`) });
+    const unit = liveState?.battlefield?.units.find(
+      (item) => item.id === action.battlefieldUnitId
+    );
+
+    if (action.type === 'capture') {
+      if (unit?.unitId === 'warriorPriest') {
+        return t('draftWarriorPriestCapture', { cellId: action.cellId });
+      }
+
+      return t('draftCapture', { cellId: action.cellId });
+    }
+
+    return t('draftMove', { from: unit?.cellId, to: action.cellId });
   }
 }

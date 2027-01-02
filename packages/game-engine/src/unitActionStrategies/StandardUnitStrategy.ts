@@ -3,6 +3,7 @@ import type { UnitManeuver } from '../command-data/TurnCommandData.js';
 import type { UnitDeploymentInput } from '../UnitDeploymentInput.js';
 import type { UnitId } from '../UnitId.js';
 import type {
+  UnitTacticContext,
   UnitTacticInput,
   UnitTacticValidationMode,
 } from '../UnitTacticInput.js';
@@ -19,10 +20,12 @@ export abstract class StandardUnitStrategy {
 
   isTacticActionValid(
     maneuvers: readonly UnitManeuver[],
-    mode: UnitTacticValidationMode
+    mode: UnitTacticValidationMode,
+    context?: UnitTacticContext
   ): boolean {
     void maneuvers;
     void mode;
+    void context;
 
     return false;
   }

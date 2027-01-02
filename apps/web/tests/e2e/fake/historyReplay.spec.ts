@@ -131,6 +131,14 @@ test('touch previews a completed turn before navigation and retains history when
   await expect(
     queue.getByRole('img', { name: /^Сейчас ходит / })
   ).toBeVisible();
+  await page.setViewportSize({ height: 390, width: 844 });
+  await detail.getByRole('button', { name: 'Закрыть детали хода' }).tap();
+  await expect(detail).toHaveCount(0);
+  await turn.tap();
+  await expect(
+    detail.getByRole('button', { name: 'Показать этот ход' })
+  ).toBeInViewport({ ratio: 1 });
+
   await page.setViewportSize({ height: 844, width: 320 });
   await expect(detail).toBeInViewport({ ratio: 1 });
   await page.screenshot({

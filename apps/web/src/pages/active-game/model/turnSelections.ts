@@ -1,10 +1,10 @@
-import type { GameCoin } from '@war-chest/game-engine';
+import type { GameCoin, TurnAction } from '@war-chest/game-engine';
 
 export interface TargetSelection {
   battlefieldUnitId: string | null;
   coinIndex: number;
   eventSequence: number;
-  type: 'deploy' | 'move' | 'recruit' | 'tactic';
+  type: TurnAction['type'];
 }
 
 export interface SelectedCoin {

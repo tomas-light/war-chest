@@ -1,8 +1,9 @@
+import type { GameTurnHistoryItem } from '@war-chest/api-contracts';
 import type { CellId, GameViewEventData, UnitId } from '@war-chest/game-engine';
 import { restoreHistoricalView } from '#/entities/game-session';
 
 interface TurnDetails {
-  action: 'deploy' | 'move' | 'pass' | 'recruit' | 'tactic';
+  action: GameTurnHistoryItem['action'];
   maneuvers?: readonly ManeuverDetail[];
   cellId: CellId | null;
   fromCellId: CellId | null;
@@ -12,6 +13,7 @@ interface TurnDetails {
 }
 
 interface ManeuverDetail {
+  type: 'capture' | 'move';
   battlefieldUnitId: string;
   cellId: CellId;
   fromCellId: CellId | null;
@@ -51,6 +53,7 @@ export function getTurnDetails(
   if (action.type === 'tactic') {
     detail.unitId = action.unitId;
     detail.maneuvers = action.maneuvers.map((maneuver) => ({
+      type: maneuver.type,
       battlefieldUnitId: maneuver.battlefieldUnitId,
       cellId: maneuver.cellId,
       fromCellId:
@@ -67,7 +70,7 @@ export function getTurnDetails(
     detail.unitId = unit?.unitId ?? null;
     detail.fromCellId = unit?.cellId ?? null;
     detail.cellId = action.cellId;
-  } else if (action.type === 'deploy') {
+  } else if (action.type === 'capture' || action.type === 'deploy') {
     detail.cellId = action.cellId;
     const unit = event.payload.battlefield.units.find(
       (unit) => unit.cellId === action.cellId

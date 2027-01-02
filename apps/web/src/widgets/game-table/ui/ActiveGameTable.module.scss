@@ -67,6 +67,12 @@
   margin: 0 auto 215px;
 }
 
+@media (width > 960px) {
+  .tableArea[data-status='finished'] .board {
+    margin-bottom: 90px;
+  }
+}
+
 .dock {
   position: absolute;
   z-index: 2;

@@ -157,7 +157,7 @@ for (const format of ['duel', 'team'] as const) {
           }
 
           const friendlyUnitId = friendlyPlayer.cardIds.find(
-            (unitId) => unitId !== 'scout' && unitId !== 'mercenary'
+            (unitId) => unitId !== 'scout'
           );
 
           if (friendlyUnitId === undefined) {
@@ -282,7 +282,7 @@ for (const format of ['duel', 'team'] as const) {
       await actingPage.keyboard.press('Enter');
       await expect(
         actingPage.getByRole('img', {
-          name: `scout на клетке ${setup.scoutCell}`,
+          name: `Разведчик на клетке ${setup.scoutCell}`,
           exact: true,
         })
       ).toBeVisible();
@@ -292,7 +292,7 @@ for (const format of ['duel', 'team'] as const) {
       ).toBeVisible();
       await actingPage.getByRole('button', { name: 'Отменить ход' }).click();
       await expect(
-        actingPage.getByRole('img', { name: /^scout на клетке / })
+        actingPage.getByRole('img', { name: /^Разведчик на клетке / })
       ).toHaveCount(0);
       await expectOwnHand(actingPage);
 
@@ -356,7 +356,7 @@ for (const format of ['duel', 'team'] as const) {
       ).toHaveCount(0);
       await expect(
         actingPage.getByRole('img', {
-          name: `scout на клетке ${label.replace('Переместить на клетку ', '')}`,
+          name: `Разведчик на клетке ${label.replace('Переместить на клетку ', '')}`,
           exact: true,
         })
       ).toBeVisible();

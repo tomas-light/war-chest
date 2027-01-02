@@ -226,6 +226,7 @@ export interface WarChestResources {
   'pages/active-game': {
     ActiveGameHeader: {
       backToLobby: '';
+      defeat: '';
       finishedTitle: '';
       gameLabel: '{{gameId}}';
       gameTitle: '';
@@ -234,11 +235,17 @@ export interface WarChestResources {
       spectatorWinnerTitle: '{{winner}}';
       surrenderedTitle: '';
       table: '';
+      teamVictory: {
+        black: '';
+        white: '';
+      };
+      victory: '';
       winnerFallback: '{{playerId}}';
     };
     ActiveGamePage: {
       cancelSelection: '';
       cancelTurn: '';
+      chooseCaptureUnit: '';
       chooseDeployCell: '';
       chooseMoveCell: '';
       chooseMoveUnit: '';
@@ -246,10 +253,13 @@ export interface WarChestResources {
       chooseTacticUnit: '{{number}} {{total}} {{unit}}';
       confirmTurn: '';
       connecting: '';
+      draftCapture: '{{cellId}}';
       draftDeploy: '{{cellId}}';
+      draftMercenaryRecruit: '';
       draftMove: '{{from}} {{to}}';
       draftRecruit: '{{unit}}';
       draftTitle: '';
+      draftWarriorPriestCapture: '{{cellId}}';
       gameUnavailable: '';
       notSelected: '';
       stage: {
@@ -637,11 +647,20 @@ export interface WarChestResources {
     };
     BattlefieldBoard: {
       cell: '{{cellId}}';
+      control: {
+        black: '';
+        neutral: '';
+        white: '';
+      };
       controlPoint: '{{cellId}}';
       deployToCell: '{{cellId}}';
       moveToCell: '{{cellId}}';
       resetZoom: '';
-      selectMoveUnit: '{{cellId}} {{unit}}';
+      selectUnit: {
+        capture: '{{cellId}} {{unit}}';
+        move: '{{cellId}} {{unit}}';
+        tactic: '{{cellId}} {{unit}}';
+      };
       unit: '{{cellId}} {{unit}}';
       zoomControls: '';
       zoomIn: '';
@@ -697,12 +716,19 @@ export interface WarChestResources {
     };
     TurnHistoryDetail: {
       actions: {
+        capture: '';
         deploy: '';
         move: '';
         pass: '';
         recruit: '';
         tactic: '';
       };
+      captureResult: {
+        black: '';
+        white: '';
+      };
+      captureStep: '{{cell}}';
+      cell: '{{cell}}';
       close: '';
       label: '';
       loading: '';
@@ -731,6 +757,7 @@ export interface WarChestResources {
       summary: {
         current: {
           ban: '{{playerName}}';
+          capture: '{{playerName}}';
           deploy: '{{playerName}}';
           move: '{{playerName}}';
           pass: '{{playerName}}';
@@ -741,6 +768,7 @@ export interface WarChestResources {
         };
         done: {
           ban: '{{playerName}}';
+          capture: '{{playerName}}';
           deploy: '{{playerName}}';
           move: '{{playerName}}';
           pass: '{{playerName}}';
@@ -751,6 +779,7 @@ export interface WarChestResources {
         };
         upcoming: {
           ban: '{{playerName}}';
+          capture: '{{playerName}}';
           deploy: '{{playerName}}';
           move: '{{playerName}}';
           pass: '{{playerName}}';
@@ -887,6 +916,7 @@ export interface WarChestTranslationParameters {
   'features/update-game-settings.UpdateGameSettingsForm.selection.title': null;
   'features/update-game-settings.UpdateGameSettingsForm.unavailable': null;
   'pages/active-game.ActiveGameHeader.backToLobby': null;
+  'pages/active-game.ActiveGameHeader.defeat': null;
   'pages/active-game.ActiveGameHeader.finishedTitle': null;
   'pages/active-game.ActiveGameHeader.gameLabel': { gameId: unknown };
   'pages/active-game.ActiveGameHeader.gameTitle': null;
@@ -897,9 +927,13 @@ export interface WarChestTranslationParameters {
   };
   'pages/active-game.ActiveGameHeader.surrenderedTitle': null;
   'pages/active-game.ActiveGameHeader.table': null;
+  'pages/active-game.ActiveGameHeader.teamVictory.black': null;
+  'pages/active-game.ActiveGameHeader.teamVictory.white': null;
+  'pages/active-game.ActiveGameHeader.victory': null;
   'pages/active-game.ActiveGameHeader.winnerFallback': { playerId: unknown };
   'pages/active-game.ActiveGamePage.cancelSelection': null;
   'pages/active-game.ActiveGamePage.cancelTurn': null;
+  'pages/active-game.ActiveGamePage.chooseCaptureUnit': null;
   'pages/active-game.ActiveGamePage.chooseDeployCell': null;
   'pages/active-game.ActiveGamePage.chooseMoveCell': null;
   'pages/active-game.ActiveGamePage.chooseMoveUnit': null;
@@ -911,10 +945,15 @@ export interface WarChestTranslationParameters {
   };
   'pages/active-game.ActiveGamePage.confirmTurn': null;
   'pages/active-game.ActiveGamePage.connecting': null;
+  'pages/active-game.ActiveGamePage.draftCapture': { cellId: unknown };
   'pages/active-game.ActiveGamePage.draftDeploy': { cellId: unknown };
+  'pages/active-game.ActiveGamePage.draftMercenaryRecruit': null;
   'pages/active-game.ActiveGamePage.draftMove': { from: unknown; to: unknown };
   'pages/active-game.ActiveGamePage.draftRecruit': { unit: unknown };
   'pages/active-game.ActiveGamePage.draftTitle': null;
+  'pages/active-game.ActiveGamePage.draftWarriorPriestCapture': {
+    cellId: unknown;
+  };
   'pages/active-game.ActiveGamePage.gameUnavailable': null;
   'pages/active-game.ActiveGamePage.notSelected': null;
   'pages/active-game.ActiveGamePage.stage.active': null;
@@ -1252,11 +1291,22 @@ export interface WarChestTranslationParameters {
   'widgets/game-table.ActiveGameTable.tableArea': null;
   'widgets/game-table.ActiveGameTable.you': null;
   'widgets/game-table.BattlefieldBoard.cell': { cellId: unknown };
+  'widgets/game-table.BattlefieldBoard.control.black': null;
+  'widgets/game-table.BattlefieldBoard.control.neutral': null;
+  'widgets/game-table.BattlefieldBoard.control.white': null;
   'widgets/game-table.BattlefieldBoard.controlPoint': { cellId: unknown };
   'widgets/game-table.BattlefieldBoard.deployToCell': { cellId: unknown };
   'widgets/game-table.BattlefieldBoard.moveToCell': { cellId: unknown };
   'widgets/game-table.BattlefieldBoard.resetZoom': null;
-  'widgets/game-table.BattlefieldBoard.selectMoveUnit': {
+  'widgets/game-table.BattlefieldBoard.selectUnit.capture': {
+    cellId: unknown;
+    unit: unknown;
+  };
+  'widgets/game-table.BattlefieldBoard.selectUnit.move': {
+    cellId: unknown;
+    unit: unknown;
+  };
+  'widgets/game-table.BattlefieldBoard.selectUnit.tactic': {
     cellId: unknown;
     unit: unknown;
   };
@@ -1314,11 +1364,16 @@ export interface WarChestTranslationParameters {
   'widgets/turn-queue.CurrentTurnAnchor.retry': null;
   'widgets/turn-queue.CurrentTurnAnchor.returnToLive': null;
   'widgets/turn-queue.CurrentTurnAnchor.turn': { turnNumber: unknown };
+  'widgets/turn-queue.TurnHistoryDetail.actions.capture': null;
   'widgets/turn-queue.TurnHistoryDetail.actions.deploy': null;
   'widgets/turn-queue.TurnHistoryDetail.actions.move': null;
   'widgets/turn-queue.TurnHistoryDetail.actions.pass': null;
   'widgets/turn-queue.TurnHistoryDetail.actions.recruit': null;
   'widgets/turn-queue.TurnHistoryDetail.actions.tactic': null;
+  'widgets/turn-queue.TurnHistoryDetail.captureResult.black': null;
+  'widgets/turn-queue.TurnHistoryDetail.captureResult.white': null;
+  'widgets/turn-queue.TurnHistoryDetail.captureStep': { cell: unknown };
+  'widgets/turn-queue.TurnHistoryDetail.cell': { cell: unknown };
   'widgets/turn-queue.TurnHistoryDetail.close': null;
   'widgets/turn-queue.TurnHistoryDetail.label': null;
   'widgets/turn-queue.TurnHistoryDetail.loading': null;
@@ -1348,6 +1403,9 @@ export interface WarChestTranslationParameters {
   'widgets/turn-queue.TurnQueue.scrollDown': null;
   'widgets/turn-queue.TurnQueue.scrollRight': null;
   'widgets/turn-queue.TurnQueue.summary.current.ban': { playerName: unknown };
+  'widgets/turn-queue.TurnQueue.summary.current.capture': {
+    playerName: unknown;
+  };
   'widgets/turn-queue.TurnQueue.summary.current.deploy': {
     playerName: unknown;
   };
@@ -1362,6 +1420,7 @@ export interface WarChestTranslationParameters {
   };
   'widgets/turn-queue.TurnQueue.summary.current.turn': { playerName: unknown };
   'widgets/turn-queue.TurnQueue.summary.done.ban': { playerName: unknown };
+  'widgets/turn-queue.TurnQueue.summary.done.capture': { playerName: unknown };
   'widgets/turn-queue.TurnQueue.summary.done.deploy': { playerName: unknown };
   'widgets/turn-queue.TurnQueue.summary.done.move': { playerName: unknown };
   'widgets/turn-queue.TurnQueue.summary.done.pass': { playerName: unknown };
@@ -1370,6 +1429,9 @@ export interface WarChestTranslationParameters {
   'widgets/turn-queue.TurnQueue.summary.done.tactic': { playerName: unknown };
   'widgets/turn-queue.TurnQueue.summary.done.turn': { playerName: unknown };
   'widgets/turn-queue.TurnQueue.summary.upcoming.ban': { playerName: unknown };
+  'widgets/turn-queue.TurnQueue.summary.upcoming.capture': {
+    playerName: unknown;
+  };
   'widgets/turn-queue.TurnQueue.summary.upcoming.deploy': {
     playerName: unknown;
   };

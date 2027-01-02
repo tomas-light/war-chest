@@ -1,4 +1,4 @@
-import type { GameViewEventData } from '@war-chest/game-engine';
+import type { GameView, GameViewEventData } from '@war-chest/game-engine';
 import {
   type GameSessionStore,
   restoreHistoricalView,
@@ -13,6 +13,7 @@ interface Options {
     this: void,
     sequence: number
   ): Promise<readonly GameViewEventData[]>;
+  onLiveUpdate?(this: void, view: GameView): void;
   onStatusChange(this: void, status: ReplayStatus, error: unknown): void;
 }
 
@@ -41,11 +42,21 @@ export function createGameReplayController(options: Options) {
 
     try {
       const events = await loadEvents(
-        gameSessionStore.getState().liveState?.lastEventSequence ?? sequence
+        Math.max(
+          sequence,
+          gameSessionStore.getState().liveState?.lastEventSequence ?? 0
+        )
       );
-      const view = restoreHistoricalView(events, sequence);
 
       if (request !== operation) {
+        return;
+      }
+
+      const view = restoreTurnView(events, sequence);
+      synchronizeHistory(events);
+
+      if (view.status === 'finished') {
+        returnToLive();
         return;
       }
 
@@ -106,6 +117,8 @@ export function createGameReplayController(options: Options) {
       }
 
       restoreHistoricalView(events, liveState.lastEventSequence);
+      synchronizeHistory(events);
+
       const nextTurn = events.find(
         (event) =>
           event.sequence > viewedState.lastEventSequence &&
@@ -118,7 +131,7 @@ export function createGameReplayController(options: Options) {
       }
 
       requestedSequence = nextTurn.sequence;
-      const view = restoreHistoricalView(events, nextTurn.sequence);
+      const view = restoreTurnView(events, nextTurn.sequence);
       gameSessionStore.getState().viewHistoricalState(view);
 
       if (
@@ -134,6 +147,19 @@ export function createGameReplayController(options: Options) {
     }
   }
 
+  function synchronizeHistory(events: readonly GameViewEventData[]): void {
+    const session = gameSessionStore.getState();
+
+    if (events.length <= (session.liveState?.lastEventSequence ?? 0)) {
+      return;
+    }
+
+    // History can include confirmed turns before their socket notifications arrive.
+    const latest = restoreTurnView(events, events.length);
+    session.hydrate(latest, events);
+    options.onLiveUpdate?.(latest);
+  }
+
   function cancelPendingOperation(): void {
     operation += 1;
   }
@@ -143,4 +169,26 @@ export function createGameReplayController(options: Options) {
       onStatusChange('error', error);
     }
   }
+}
+
+function restoreTurnView(
+  events: readonly GameViewEventData[],
+  sequence: number
+) {
+  const turn = events[sequence - 1];
+
+  if (
+    turn?.type === 'TurnActionPerformed' &&
+    turn.payload.nextPlayerId === null
+  ) {
+    const result = events[sequence];
+
+    if (result?.type !== 'GameFinished') {
+      throw new Error('Missing result of the winning turn.');
+    }
+
+    return restoreHistoricalView(events, sequence + 1);
+  }
+
+  return restoreHistoricalView(events, sequence);
 }

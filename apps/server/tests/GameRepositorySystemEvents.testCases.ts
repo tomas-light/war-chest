@@ -4,6 +4,7 @@ import {
   gameEvents,
   gameParticipants,
   games,
+  gameTurnDrafts,
   processedCommands,
   users,
 } from '@war-chest/database';
@@ -21,6 +22,7 @@ import {
   test,
 } from 'vitest';
 import * as schema from '../../../packages/database/src/schema/index.js';
+import { saveTurnDraft } from '../src/games/gameRepository/saveTurnDraft.js';
 import {
   type GameRepository,
   createGameRepository,
@@ -92,6 +94,144 @@ describeWithPostgreSql('GameRepository system events', () => {
   afterAll(async () => {
     await driver.end();
   });
+
+  describe('a saved capture draft', () => {
+    let gameId: string;
+
+    beforeEach(async () => {
+      const created = await repository.createGame({
+        commandId: CREATE_COMMAND_ID,
+        creatorUserId: FIRST_USER_ID,
+        event: DEFAULT_CREATE_GAME_EVENT,
+        requestHash: CREATE_REQUEST_HASH,
+      });
+      gameId = requireCreatedGameId(created);
+
+      await database.insert(gameTurnDrafts).values({
+        action: {
+          type: 'capture',
+          battlefieldUnitId: 'scout-one',
+          cellId: 'D2',
+        },
+        baseVersion: 1,
+        coinIndex: 0,
+        gameId,
+        id: crypto.randomUUID(),
+        playerId: FIRST_USER_ID,
+        revision: 2,
+      });
+    });
+
+    test('keeps the saved revision current across a disconnect and reconnect', async () => {
+      await repository.saveSystemEvents({
+        events: [
+          {
+            payload: {
+              playerId: FIRST_USER_ID,
+              reconnectDeadline: '2026-08-16T12:15:00.000Z',
+            },
+            sequence: 2,
+            type: 'PlayerDisconnected',
+            version: GAME_EVENT_VERSION,
+          },
+        ],
+        expectedVersion: 1,
+        gameId,
+      });
+      await repository.saveSystemEvents({
+        events: [
+          {
+            payload: { playerId: FIRST_USER_ID },
+            sequence: 3,
+            type: 'PlayerReconnected',
+            version: GAME_EVENT_VERSION,
+          },
+        ],
+        expectedVersion: 2,
+        gameId,
+      });
+
+      const [draft] = await database.select().from(gameTurnDrafts);
+
+      expect(draft).toMatchObject({ baseVersion: 3, revision: 2 });
+    });
+
+    test('rejects a stale write after presence advanced the draft version', async () => {
+      await repository.saveSystemEvents({
+        events: [
+          {
+            payload: { playerId: SECOND_USER_ID },
+            sequence: 2,
+            type: 'PlayerReconnected',
+            version: GAME_EVENT_VERSION,
+          },
+        ],
+        expectedVersion: 1,
+        gameId,
+      });
+
+      const result = await saveTurnDraft(database, {
+        action: { type: 'deploy', cellId: 'B1' },
+        baseVersion: 1,
+        coinIndex: 1,
+        gameId,
+        playerId: FIRST_USER_ID,
+      });
+      const [draft] = await database.select().from(gameTurnDrafts);
+
+      expect(result).toBeNull();
+      expect(draft).toMatchObject({
+        action: { type: 'capture' },
+        baseVersion: 2,
+        revision: 2,
+      });
+    });
+
+    test('updates the existing draft when its version is current', async () => {
+      const [draft] = await database.select().from(gameTurnDrafts);
+      const result = await saveTurnDraft(database, {
+        action: { type: 'deploy', cellId: 'B1' },
+        baseVersion: 1,
+        coinIndex: 1,
+        gameId,
+        playerId: FIRST_USER_ID,
+      });
+
+      expect(result).toEqual({ id: draft?.id, revision: 3 });
+    });
+
+    test('does not revive an outdated draft when another player reconnects', async () => {
+      await repository.saveSystemEvents({
+        events: [
+          {
+            payload: { playerId: SECOND_USER_ID, reason: 'disconnectTimeout' },
+            sequence: 2,
+            type: 'PlayerDefeated',
+            version: GAME_EVENT_VERSION,
+          },
+        ],
+        expectedVersion: 1,
+        gameId,
+      });
+      await repository.saveSystemEvents({
+        events: [
+          {
+            payload: { playerId: THIRD_USER_ID },
+            sequence: 3,
+            type: 'PlayerReconnected',
+            version: GAME_EVENT_VERSION,
+          },
+        ],
+        expectedVersion: 2,
+        gameId,
+      });
+
+      const [draft] = await database.select().from(gameTurnDrafts);
+
+      expect(draft?.baseVersion).toBe(1);
+    });
+  });
+
   test('stores system events without a processed command', async () => {
     const created = await repository.createGame({
       commandId: CREATE_COMMAND_ID,

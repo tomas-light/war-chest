@@ -43,9 +43,11 @@ export function BattlefieldCell(props: Props) {
 
   const point = projectBattlefieldCell(cell.cellId, format, isFlipped);
   let content: ReactNode;
+  let description: string | undefined;
 
   if (cell.kind === 'controlPoint') {
     const controlPoint = getControlPoint(cell);
+    description = t(`control.${controlPoint.ownerTeam ?? 'neutral'}`);
 
     content = (
       <Ore
@@ -63,6 +65,7 @@ export function BattlefieldCell(props: Props) {
 
   return (
     <span
+      aria-description={description}
       aria-label={t('cell', { cellId: cell.cellId })}
       className={clsx(classes.cell, {
         [classes.compactCell]: format === 'team' && cell.kind === 'ground',

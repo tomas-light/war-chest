@@ -134,12 +134,20 @@ export function ActiveGamePage() {
       return undefined;
     }
 
+    const scoreView =
+      turn.activeDraft === null
+        ? activeGameView
+        : {
+            ...activeGameView,
+            battlefield: turn.activeDraft.projectedBattlefield,
+          };
+
     return (
       <GameHeaderScore
         key={gameId}
         playerProfiles={playerProfiles}
         userId={userId}
-        view={activeGameView}
+        view={scoreView}
       />
     );
   }

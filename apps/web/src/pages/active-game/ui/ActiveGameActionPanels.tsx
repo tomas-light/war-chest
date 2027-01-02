@@ -34,7 +34,8 @@ export function ActiveGameActionPanels(props: Props) {
     <>
       {activeDraft === null &&
         currentManeuverUnit === null &&
-        (targetSelection?.type === 'deploy' ||
+        (targetSelection?.type === 'capture' ||
+          targetSelection?.type === 'deploy' ||
           targetSelection?.type === 'move' ||
           targetSelection?.type === 'tactic') && (
           <section

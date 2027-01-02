@@ -64,11 +64,14 @@ export class LightCavalryStrategy extends StandardUnitStrategy {
 
     return {
       canSave: isComplete,
+      captures: [],
+      controlPoints: battlefield.controlPoints.map((point) => ({ ...point })),
       isComplete,
       maneuverLimit: 1,
       moves: isComplete ? [] : moves,
       unitId: this.unitId,
       units,
+      winnerTeam: null,
     };
   }
 
