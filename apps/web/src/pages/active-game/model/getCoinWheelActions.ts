@@ -2,9 +2,9 @@ import type { GameCoin, TurnActionOptions } from '@war-chest/game-engine';
 import type { GameWheelAction } from '#/features/game-actions';
 
 const UNIT_ACTION_IDS: readonly GameWheelAction['id'][] = [
+  'maneuver',
   'deploy',
   'reinforce',
-  'maneuver',
   'pass',
   'initiative',
   'recruit',

@@ -66,9 +66,9 @@ for (const story of ['DuelWhitePlayer', 'DuelRoyalWheel']) {
 for (const variant of [
   {
     actionIds: [
+      'maneuver',
       'deploy',
       'reinforce',
-      'maneuver',
       'pass',
       'initiative',
       'recruit',
@@ -90,7 +90,7 @@ for (const variant of [
     story: 'DuelWheelFourSectors',
   },
   {
-    actionIds: ['deploy', 'reinforce', 'maneuver', 'pass', 'initiative'],
+    actionIds: ['maneuver', 'deploy', 'reinforce', 'pass', 'initiative'],
     coinLabel: /Жетон .+ [1-3]/,
     count: 5,
     story: 'DuelWheelFiveSectors',

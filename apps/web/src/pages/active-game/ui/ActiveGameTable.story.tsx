@@ -70,9 +70,9 @@ const FOUR_SECTOR_ACTIONS: readonly GameWheelAction[] = [
 ];
 
 const FIVE_SECTOR_ACTIONS: readonly GameWheelAction[] = [
+  { enabled: false, id: 'maneuver' },
   { enabled: false, id: 'deploy' },
   { enabled: false, id: 'reinforce' },
-  { enabled: false, id: 'maneuver' },
   { enabled: true, id: 'pass' },
   { enabled: false, id: 'initiative' },
 ];
