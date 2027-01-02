@@ -1,6 +1,6 @@
 .hand {
-  --avatar-size: clamp(36px, 3.75vw, 54px);
-  --slot-size: clamp(25px, 2.78vw, 40px);
+  --avatar-size: clamp(36px, 4.5vw, 54px);
+  --slot-size: clamp(25px, 3.45vw, 40px);
 
   display: flex;
   grid-row: 1;
@@ -66,10 +66,10 @@
 }
 
 .tray {
-  --avatar-size: 52px;
-  --slot-size: 92px;
+  --avatar-size: min(4.8vw, 52px);
+  --slot-size: min(8.7vw, 92px);
 
-  gap: 12px;
+  gap: min(1.12vw, 12px);
 }
 
 .tray .portrait {
@@ -82,7 +82,7 @@
 }
 
 .tray .slots {
-  gap: 17px;
+  gap: min(1.6vw, 17px);
   padding: 9px 12px;
   border-color: var(--wc-color-cyan-soft);
   margin: 5px;
@@ -115,11 +115,11 @@
   aspect-ratio: 1;
   background: var(--wc-color-ink);
   color: var(--wc-color-text);
-  font-size: 17px;
+  font-size: clamp(12px, 1.6vw, 17px);
   place-items: center;
 }
 
-@media (width <= 960px) {
+@media (width <= 760px) {
   .hand {
     --avatar-size: 36px;
     --slot-size: 25px;

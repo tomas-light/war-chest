@@ -1,10 +1,10 @@
 .playerPanel {
   --player-direction: row;
-  --stack-size: clamp(36px, min(4.45vw, 9dvh - 16px), 64px);
+  --stack-size: clamp(36px, min(5vw, 9dvh - 16px), 64px);
   --stack-gap: clamp(6px, 0.7vw, 10px);
   --stack-row-gap: clamp(8px, min(1.12vw, 3dvh - 11px), 16px);
   --stack-overlap: calc(var(--stack-size) * -50 / 64);
-  --stack-icon: clamp(20px, 2.09vw, 30px);
+  --stack-icon: clamp(20px, 2.6vw, 30px);
   --discard-width: calc(var(--stack-size) * 4.1);
 
   position: relative;
@@ -87,9 +87,9 @@
   line-height: 16px;
 }
 
-@media (width <= 960px) {
+@media (width <= 760px) {
   .playerPanel {
-    --stack-size: clamp(24px, 7.44vw, 29px);
+    --stack-size: clamp(24px, 7.44vw, 36px);
     --stack-icon: 22px;
     --stack-gap: clamp(3px, 5vw - 14px, 5px);
     --stack-row-gap: 3px;
@@ -97,7 +97,7 @@
   }
 
   .playerPanel:only-child {
-    --stack-size: clamp(24px, 11.5vw - 12px, 32px);
+    --stack-size: clamp(24px, 11.5vw - 12px, clamp(32px, 8vw, 36px));
     --stack-gap: clamp(3px, 4vw - 10.6px, 5px);
     --discard-width: none;
     --stack-surface: var(--wc-color-ink);

@@ -31,7 +31,7 @@ interface ScrollAvailability {
   up: boolean;
 }
 
-const COMPACT_MEDIA = '(width <= 960px)';
+const COMPACT_MEDIA = '(width <= 840px)';
 const NARROW_MEDIA = '(width < 372px)';
 const DRAFT = { avatar: 48, gap: 14 };
 const DESKTOP = { avatar: 43, gap: 10 };

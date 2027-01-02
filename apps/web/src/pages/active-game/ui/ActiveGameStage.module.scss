@@ -1,7 +1,6 @@
 .page {
   width: min(1440px, 100%);
   height: calc(100dvh - var(--wc-game-header-height));
-  min-height: 440px;
   display: flex;
   flex-direction: column;
   margin: 0 auto;

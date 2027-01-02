@@ -41,7 +41,7 @@
   font-size: 14px;
 }
 
-@media (width <= 960px) {
+@media (width <= 760px), (height <= 640px) {
   .actionPanel {
     min-height: 86px;
     max-height: max(120px, 30dvh);

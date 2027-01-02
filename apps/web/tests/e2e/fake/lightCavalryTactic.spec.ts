@@ -3,6 +3,57 @@ import { type FakeApiModule, prepareUnitDuel } from './prepareUnitDuel';
 
 test.use({ actionTimeout: 10_000 });
 
+test('keeps the queue below the hand and all tactic targets reachable in landscape', async ({
+  context,
+  page,
+}, testInfo) => {
+  const { actingPage, setup, coinIndex } = await prepareUnitDuel({
+    context,
+    page,
+    unitId: 'lightCavalry',
+    width: 844,
+  });
+
+  await actingPage.setViewportSize({ width: 844, height: 390 });
+  await actingPage.goto(`/games/play/${setup.gameId}`);
+  const coin = actingPage
+    .getByRole('button', { name: /^(Жетон |Королевский жетон )/ })
+    .nth(coinIndex);
+  const queue = actingPage.getByRole('complementary', {
+    name: 'Очередь ходов',
+  });
+  const coinBottom = await coin.evaluate(
+    (button) => button.getBoundingClientRect().bottom
+  );
+  const queueTop = await queue.evaluate(
+    (element) => element.getBoundingClientRect().top
+  );
+
+  expect(queueTop).toBeGreaterThan(coinBottom);
+  await expect(queue).toBeInViewport({ ratio: 1 });
+  expect(
+    await actingPage.evaluate(() => document.documentElement.scrollHeight)
+  ).toBe(390);
+  await actingPage.screenshot({
+    animations: 'disabled',
+    path: testInfo.outputPath('duel-landscape.png'),
+  });
+
+  await coin.click();
+  await actingPage.getByRole('button', { name: 'Манёвр', exact: true }).click();
+  await actingPage
+    .getByRole('button', { name: 'Тактика', exact: true })
+    .click();
+  const targets = actingPage.getByRole('button', {
+    name: /^Переместить на клетку /,
+  });
+  await expect(targets).toHaveCount(10);
+
+  for (const target of await targets.all()) {
+    await target.click({ trial: true });
+  }
+});
+
 for (const width of [1440, 390, 320]) {
   test(`Light Cavalry tactic highlights radius two and supports private drafts at ${width}px`, async ({
     context,

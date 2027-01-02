@@ -110,9 +110,9 @@ button.ornament:focus-visible {
   --queue-gap: 10px;
 
   position: static;
-  width: min(439px, calc(100% - 24px));
+  width: min(439px, 100%);
   height: 60px;
-  grid-template-columns: 24px minmax(0, 202px) 24px minmax(0, 1fr);
+  grid-template-columns: 24px minmax(0, 202px) 24px minmax(128px, 1fr);
   grid-template-rows: 1fr;
   gap: var(--queue-gap);
   align-items: center;
@@ -163,7 +163,8 @@ button.ornament:focus-visible {
   background: var(--wc-color-void);
 }
 
-@media (width <= 960px) {
+// Four desktop steps need 202px inside the dock, which is 55% of the table.
+@media (width <= 840px) {
   .horizontal {
     --queue-avatar: 36px;
     --queue-gap: 8px;

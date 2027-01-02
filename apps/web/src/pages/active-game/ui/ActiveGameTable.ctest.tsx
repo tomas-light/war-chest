@@ -32,7 +32,7 @@ for (const story of ['DuelWhitePlayer', 'DuelRoyalWheel']) {
     const hub = wheel.locator('[data-hub]');
     const token = hub.locator(':scope > span > span');
 
-    for (const width of [390, 320, 1440]) {
+    for (const width of [390, 320, 760, 761, 902, 1440]) {
       await page.setViewportSize({ height: 844, width });
       const handSize = await coin.evaluate(
         (element) => element.getBoundingClientRect().width
@@ -519,6 +519,61 @@ test('rotates canonical cells for the black player without changing cell ids', a
     expect(blackG7.x).toBeCloseTo(whiteA1.x, 2);
     expect(blackG7.y).toBeCloseTo(whiteA1.y, 2);
     expect(blackG7.y).toBeGreaterThan(blackA1.y);
+  }
+});
+
+for (const story of ['DuelWhitePlayer', 'TeamWhitePlayer']) {
+  test(`${story} keeps supplies beside the board on a narrow desktop`, async ({
+    page,
+  }) => {
+    await page.goto(`/?story=pages/active-game/ui/ActiveGameTable/${story}`);
+    const table = page.getByRole('region', { name: 'Игровое поле' });
+    const supply = table.locator(
+      '[data-current="true"] [data-resource="supply"]'
+    );
+    const coin = table.locator('[data-hand="player-one"] button').first();
+
+    await expect(supply).toBeVisible();
+    for (const viewport of [
+      { width: 761, height: 1024 },
+      { width: 902, height: 981 },
+      { width: 960, height: 768 },
+      { width: 961, height: 768 },
+      { width: 1024, height: 768 },
+    ]) {
+      await page.setViewportSize(viewport);
+
+      const rightEdge = await table
+        .getByRole('gridcell')
+        .evaluateAll((cells) =>
+          Math.max(...cells.map((cell) => cell.getBoundingClientRect().right))
+        );
+      const supplyBounds = await supply.boundingBox();
+
+      expect(supplyBounds?.x).toBeGreaterThan(rightEdge);
+      await expect(supply).toBeInViewport({ ratio: 1 });
+      await expect(coin).toBeInViewport({ ratio: 1 });
+    }
+  });
+}
+
+test('the hand scales between mobile and full desktop sizes', async ({
+  page,
+}) => {
+  await page.goto(
+    '/?story=pages/active-game/ui/ActiveGameTable/DuelWhitePlayer'
+  );
+  const coin = page.locator('[data-hand="player-one"] button').first();
+  let previousWidth = 0;
+
+  for (const width of [760, 761, 902, 960, 1440]) {
+    await page.setViewportSize({ width, height: 981 });
+    const size = await coin.evaluate(
+      (element) => element.getBoundingClientRect().width
+    );
+
+    expect(size).toBeGreaterThan(previousWidth);
+    previousWidth = size;
   }
 });
 

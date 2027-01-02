@@ -3,7 +3,7 @@ import { advanceToUnitCoin, prepareUnitDuel } from './prepareUnitDuel';
 
 test.use({ actionTimeout: 10_000 });
 
-for (const width of [1440, 390, 320]) {
+for (const width of [1440, 902, 390, 320]) {
   test(`capture previews control privately, then updates the opponent and history at ${width}px`, async ({
     context,
     page,
@@ -61,6 +61,16 @@ for (const width of [1440, 390, 320]) {
     await expect(cell).toHaveAccessibleDescription('Нейтральная точка');
     await expect(score).toHaveText('2');
     await expect(observedScore).toHaveText('2');
+
+    if (width === 902) {
+      await actor.setViewportSize({ width, height: 981 });
+      await expect(hand.first()).toBeInViewport({ ratio: 1 });
+      await actor.screenshot({
+        animations: 'disabled',
+        path: testInfo.outputPath('duel-desktop.png'),
+      });
+    }
+
     await capture();
     await expect(cell).toHaveAccessibleDescription(owner);
     await expect(observedCell).toHaveAccessibleDescription('Нейтральная точка');
